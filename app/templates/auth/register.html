@@ -41,7 +41,8 @@
                                 {% endif %}
                             </div>
                         </div>
-                                    <!-- Account Information -->
+
+                        <!-- Account Information -->
                         <div class="row mb-4">
                             <div class="col-md-6">
                                 {{ form.username.label(class="form-label fw-bold") }}
@@ -93,7 +94,7 @@
                             </div>
                         </div>
 
-                        <!-- Academic Information -->
+                        <!-- Phone and Student ID -->
                         <div class="row mb-4">
                             <div class="col-md-6">
                                 {{ form.student_id.label(class="form-label fw-bold") }}
@@ -119,6 +120,7 @@
                             </div>
                         </div>
 
+                        <!-- Academic Information -->
                         <div class="row mb-4">
                             <div class="col-md-6">
                                 {{ form.course.label(class="form-label fw-bold") }}
@@ -132,33 +134,35 @@
                                 {% endif %}
                             </div>
                             <div class="col-md-6">
-                                {{ form.year_of_study.label(class="form-label fw-bold") }}
-                                {{ form.year_of_study(class="form-select") }}
-                                {% if form.year_of_study.errors %}
+                                {{ form.department.label(class="form-label fw-bold") }}
+                                {{ form.department(class="form-control") }}
+                                {% if form.department.errors %}
                                     <div class="text-danger small mt-1">
-                                        {% for error in form.year_of_study.errors %}
+                                        {% for error in form.department.errors %}
                                             <div>{{ error }}</div>
                                         {% endfor %}
                                     </div>
                                 {% endif %}
                             </div>
                         </div>
-                                        <div class="mb-4">
-                            {{ form.department.label(class="form-label fw-bold") }}
-                            {{ form.department(class="form-control") }}
-                            {% if form.department.errors %}
+
+                        <!-- Year of Study -->
+                        <div class="mb-4">
+                            {{ form.year_of_study.label(class="form-label fw-bold") }}
+                            {{ form.year_of_study(class="form-control") }}
+                            {% if form.year_of_study.errors %}
                                 <div class="text-danger small mt-1">
-                                    {% for error in form.department.errors %}
+                                    {% for error in form.year_of_study.errors %}
                                         <div>{{ error }}</div>
                                     {% endfor %}
                                 </div>
                             {% endif %}
                         </div>
 
-                        <!-- Accommodation -->
+                        <!-- Housing Information -->
                         <div class="mb-4">
                             <div class="form-check">
-                                {{ form.is_hosteller(class="form-check-input") }}
+                                {{ form.is_hosteller(class="form-check-input", id="is_hosteller") }}
                                 {{ form.is_hosteller.label(class="form-check-label fw-bold") }}
                             </div>
                         </div>
@@ -177,7 +181,7 @@
                         <!-- Terms and Conditions -->
                         <div class="mb-4">
                             <div class="form-check">
-                                {{ form.accept_terms(class="form-check-input") }}
+                                {{ form.accept_terms(class="form-check-input", id="accept_terms") }}
                                 {{ form.accept_terms.label(class="form-check-label") }}
                                 {% if form.accept_terms.errors %}
                                     <div class="text-danger small mt-1">
@@ -189,16 +193,20 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="btn btn-primary btn-lg w-100 mb-3" data-loading>
-                            <i class="fas fa-user-plus me-2"></i>Create Account
-                        </button>
+                        <!-- Submit Button -->
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary btn-lg py-3") }}
+                        </div>
                     </form>
 
-                    <div class="text-center">
-                        <p class="text-muted mb-3">Already have an account?</p>
-                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
-                            <i class="fas fa-sign-in-alt me-2"></i>Sign In
-                        </a>
+                    <div class="text-center mt-4">
+                        <p class="text-muted">
+                            Already have an account?
+                            <a href="/auth/login" class="text-primary text-decoration-none fw-bold">
+                                <i class="fas fa-sign-in-alt me-1"></i>
+                                Sign In
+                            </a>
+                        </p>
                     </div>
                 </div>
             </div>
@@ -209,18 +217,16 @@
 
 {% block scripts %}
 <script>
-// Show/hide hostel details based on checkbox
+// Simple hostel details toggle
 document.addEventListener('DOMContentLoaded', function() {
     const hostellerCheck = document.getElementById('is_hosteller');
     const hostellerDetails = document.getElementById('hostel-details');
     
-    hostellerCheck.addEventListener('change', function() {
-        if (this.checked) {
-            hostellerDetails.style.display = 'block';
-        } else {
-            hostellerDetails.style.display = 'none';
-        }
-    });
+    if (hostellerCheck && hostellerDetails) {
+        hostellerCheck.addEventListener('change', function() {
+            hostellerDetails.style.display = this.checked ? 'block' : 'none';
+        });
+    }
 });
 </script>
 {% endblock %}

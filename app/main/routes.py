@@ -29,45 +29,6 @@ def index():
                          featured_items=featured_items,
                          recent_notes=recent_notes)
 
-@bp.route('/dashboard')
-@login_required
-def dashboard():
-    """Personalized dashboard for logged-in users"""
-    # Get user's activity summary
-    user_stats = {
-        'my_items': current_user.items.count(),
-        'borrowed_items': current_user.borrowed_items.filter_by(status='active').count(),
-        'my_notes': current_user.notes.count(),
-        'my_books': current_user.books.filter_by(is_available=True).count()
-    }
-    
-    # Recent activities
-    recent_borrow_requests = current_user.lent_items.order_by(desc('date_created')).limit(5).all()
-    recent_items = current_user.items.order_by(desc(Item.date_posted)).limit(4).all()
-    
-    # Recommendations based on user's course and interests
-    recommended_notes = Note.query.filter_by(
-        course=current_user.course, 
-        is_public=True
-    ).filter(Note.author_id != current_user.id).limit(4).all()
-    
-    recommended_books = Book.query.filter_by(
-        course=current_user.course,
-        is_available=True
-    ).filter(Book.seller_id != current_user.id).limit(4).all()
-    
-    # Notifications count
-    notifications_count = 0  # This would be implemented with real notifications
-    
-    return render_template('main/dashboard.html',
-                         title='Dashboard',
-                         user_stats=user_stats,
-                         recent_borrow_requests=recent_borrow_requests,
-                         recent_items=recent_items,
-                         recommended_notes=recommended_notes,
-                         recommended_books=recommended_books,
-                         notifications_count=notifications_count)
-
 @bp.route('/explore')
 def explore():
     """Explore page showing all categories"""

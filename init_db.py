@@ -1,5 +1,5 @@
 """
-Database initialization and setup script
+Database initialization and setup
 Run this to create the database tables and initial data
 """
 
@@ -12,8 +12,11 @@ def init_database():
     app = create_app()
     
     with app.app_context():
+        print("🔄 Initializing database...")
+        
         # Create all tables
         db.create_all()
+        print("📊 Created tables for all models")
         
         # Create initial skills for volunteers
         initial_skills = [
@@ -29,43 +32,24 @@ def init_database():
             {'name': 'Sports Coordination', 'category': 'Sports', 'description': 'Organizing sports activities'}
         ]
         
+        skills_added = 0
         for skill_data in initial_skills:
             if not Skill.query.filter_by(name=skill_data['name']).first():
                 skill = Skill(**skill_data)
                 db.session.add(skill)
-        
-        # Create sample admin user
-        admin_user = User.query.filter_by(username='admin').first()
-        if not admin_user:
-            admin_user = User(
-                username='admin',
-                email='admin@campusconnect.com',
-                first_name='Campus',
-                last_name='Administrator',
-                student_id='CCADMIN001',
-                course='Computer Science',
-                year_of_study=4,
-                department='Computer Science & Engineering',
-                is_hosteller=False,
-                is_verified=True,
-                reputation_score=5.0
-            )
-            admin_user.set_password('admin123')
-            db.session.add(admin_user)
+                skills_added += 1
         
         try:
             db.session.commit()
             print("✅ Database initialized successfully!")
-            print("📊 Created tables for all models")
-            print("🎯 Added initial skills and admin user")
-            print("\n🔐 Admin Login Credentials:")
-            print("   Username: admin")
-            print("   Password: admin123")
+            print(f"🎯 Added {skills_added} initial skills")
             print("\n🚀 You can now run the application!")
+            print("💡 Create your first user by registering through the application")
             
         except Exception as e:
             db.session.rollback()
             print(f"❌ Error initializing database: {str(e)}")
+            raise
 
 if __name__ == '__main__':
     init_database()

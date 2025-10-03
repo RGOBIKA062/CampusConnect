@@ -31,7 +31,6 @@ def main():
     
     print("🚀 Starting CampusConnect...")
     print("📱 Access the application at: http://localhost:5000")
-    print("🔐 Admin login: username=admin, password=admin123")
     print("=" * 50)
     
     # Run the application

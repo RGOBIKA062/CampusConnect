@@ -16,8 +16,8 @@
                 </p>
                 <div class="d-flex flex-wrap gap-3" data-aos="fade-up" data-aos-delay="600">
                     {% if current_user.is_authenticated %}
-                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-light btn-lg hover-lift">
-                        <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                    <a href="{{ url_for('main.explore') }}" class="btn btn-light btn-lg hover-lift">
+                        <i class="fas fa-compass me-2"></i>Explore Features
                     </a>
                     <a href="{{ url_for('main.explore') }}" class="btn btn-outline-light btn-lg hover-lift">
                         <i class="fas fa-compass me-2"></i>Explore Features
@@ -378,8 +378,8 @@
                     </a>
                 </div>
                 {% else %}
-                <a href="{{ url_for('main.dashboard') }}" class="btn btn-light btn-lg hover-lift">
-                    <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                <a href="{{ url_for('main.explore') }}" class="btn btn-light btn-lg hover-lift">
+                    <i class="fas fa-compass me-2"></i>Explore Features
                 </a>
                 {% endif %}
             </div>

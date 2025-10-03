@@ -11,7 +11,7 @@ login_manager = LoginManager()
 migrate = Migrate()
 
 def create_app(config_name=None):
-    """Create and configure the Flask application"""
+    """Create and configure the Flask application with enterprise features"""
     if config_name is None:
         config_name = os.environ.get('FLASK_CONFIG', 'default')
     
@@ -22,6 +22,11 @@ def create_app(config_name=None):
     db.init_app(app)
     login_manager.init_app(app)
     migrate.init_app(app, db)
+    
+    # Initialize database monitoring
+    with app.app_context():
+        from app.database_manager import init_database_monitoring
+        init_database_monitoring(app)
     
     # Configure login manager
     login_manager.login_view = 'auth.login'

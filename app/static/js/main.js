@@ -202,12 +202,20 @@ function initializeAnimations() {
         });
     });
     
-    // Loading animations
+    // Loading animations - fixed to allow form submission
     const loadingElements = document.querySelectorAll('[data-loading]');
     loadingElements.forEach(element => {
-        element.addEventListener('click', function() {
-            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
-            this.disabled = true;
+        element.addEventListener('click', function(e) {
+            // Only show loading if this is a form submit button
+            if (this.type === 'submit') {
+                const form = this.closest('form');
+                if (form && form.checkValidity()) {
+                    setTimeout(() => {
+                        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+                        this.disabled = true;
+                    }, 100); // Small delay to allow form submission
+                }
+            }
         });
     });
 }

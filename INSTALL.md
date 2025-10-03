@@ -47,7 +47,7 @@ python init_db.py
 ```
 
 This will create all necessary tables and add initial data including:
-- Admin user (username: admin, password: admin123)
+- Admin user (username: admin - please change default password after first login)
 - Sample skills for volunteers
 - Default categories
 
@@ -59,11 +59,11 @@ python run.py
 
 Visit `http://localhost:5000` to access CampusConnect!
 
-## Default Login Credentials
+## Default Admin Account
 
 **Admin Account:**
 - Username: `admin`
-- Password: `admin123`
+- Password: Default password set during database initialization - please change after first login for security
 
 ## Features Overview
 

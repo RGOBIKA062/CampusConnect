@@ -1,15 +1,58 @@
 import os
-from flask import render_template, redirect, url_for, flash, request, current_app
+import logging
+from datetime import datetime
+from flask import render_template, redirect, url_for, flash, request, current_app, jsonify, session
 from flask_login import login_user, logout_user, current_user, login_required
 from werkzeug.utils import secure_filename
-from werkzeug.urls import url_parse
+try:
+    from werkzeug.urls import url_parse
+except ImportError:
+    from urllib.parse import urlparse as url_parse
 from PIL import Image
 from app import db
 from app.auth import bp
 from app.auth.forms import (LoginForm, RegistrationForm, EditProfileForm, 
                            ResetPasswordRequestForm, ResetPasswordForm, ChangePasswordForm)
 from app.models import User
+from app.database_manager import (
+    db_manager, 
+    create_user_safely, 
+    authenticate_user_safely
+)
 import secrets
+from functools import wraps
+import time
+
+# Configure logging
+logger = logging.getLogger(__name__)
+
+# Simple rate limiting - store failed attempts in session
+def rate_limit_login(f):
+    """Simple rate limiting decorator for login attempts"""
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        client_ip = request.environ.get('HTTP_X_FORWARDED_FOR', request.environ.get('REMOTE_ADDR', 'unknown'))
+        session_key = f'login_attempts_{client_ip}'
+        
+        # Get current attempts and last attempt time
+        attempts_data = session.get(session_key, {'count': 0, 'last_attempt': 0})
+        current_time = time.time()
+        
+        # Reset counter if more than 15 minutes have passed
+        if current_time - attempts_data['last_attempt'] > 900:  # 15 minutes
+            attempts_data = {'count': 0, 'last_attempt': current_time}
+        
+        # Check if too many attempts
+        if attempts_data['count'] >= 5:
+            flash('Too many failed login attempts. Please try again in 15 minutes.', 'error')
+            return render_template('auth/login.html', title='Sign In', form=LoginForm())
+        
+        # Record this attempt
+        attempts_data['last_attempt'] = current_time
+        session[session_key] = attempts_data
+        
+        return f(*args, **kwargs)
+    return decorated_function
 
 def save_profile_picture(form_picture):
     """Save and resize profile picture"""
@@ -27,85 +70,151 @@ def save_profile_picture(form_picture):
     return picture_fn
 
 @bp.route('/login', methods=['GET', 'POST'])
+@rate_limit_login
 def login():
-    """Enhanced login route with username/email support"""
+    """Secure login with rate limiting and enhanced security"""
     if current_user.is_authenticated:
-        return redirect(url_for('main.dashboard'))
+        return redirect(url_for('main.index'))
     
     form = LoginForm()
     if form.validate_on_submit():
-        # Support login with username or email
-        user = User.query.filter(
-            (User.username == form.username.data) | 
-            (User.email == form.username.data)
-        ).first()
-        
-        if user and user.check_password(form.password.data):
-            if not user.is_active:
-                flash('Your account has been deactivated. Please contact support.', 'error')
-                return redirect(url_for('auth.login'))
+        try:
+            # Normalize input
+            username_input = form.username.data.strip().lower()
+            client_ip = request.environ.get('HTTP_X_FORWARDED_FOR', request.environ.get('REMOTE_ADDR', 'unknown'))
+            session_key = f'login_attempts_{client_ip}'
             
-            login_user(user, remember=form.remember_me.data)
-            user.last_seen = datetime.utcnow()
-            db.session.commit()
+            logger.info(f'Login attempt for user: {username_input} from IP: {client_ip}')
             
-            # Redirect to intended page or dashboard
-            next_page = request.args.get('next')
-            if not next_page or url_parse(next_page).netloc != '':
-                next_page = url_for('main.dashboard')
+            # Find user by username or email
+            user = User.query.filter(
+                db.or_(
+                    User.username == username_input,
+                    User.email == username_input
+                )
+            ).first()
             
-            flash(f'Welcome back, {user.first_name}!', 'success')
-            return redirect(next_page)
-        else:
-            flash('Invalid username/email or password', 'error')
+            if user and user.check_password(form.password.data):
+                if not user.is_active:
+                    logger.warning(f'Login attempt for deactivated account: {username_input}')
+                    flash('Account is deactivated. Contact support.', 'error')
+                    return render_template('auth/login.html', title='Sign In', form=form)
+                
+                # Reset failed attempts on successful login
+                session.pop(session_key, None)
+                
+                # Update last seen timestamp
+                user.last_seen = datetime.utcnow()
+                db.session.commit()
+                
+                # Log user in with secure session
+                login_user(user, remember=form.remember_me.data, duration=None)
+                
+                # Determine redirect URL safely
+                next_page = request.args.get('next')
+                if not next_page or next_page.startswith('http'):
+                    next_page = url_for('main.index')
+                
+                logger.info(f'Successful login for user: {user.username} from IP: {client_ip}')
+                flash(f'Welcome back, {user.first_name}!', 'success')
+                return redirect(next_page)
+            else:
+                # Record failed attempt
+                attempts_data = session.get(session_key, {'count': 0, 'last_attempt': 0})
+                attempts_data['count'] += 1
+                attempts_data['last_attempt'] = time.time()
+                session[session_key] = attempts_data
+                
+                logger.warning(f'Failed login attempt for: {username_input} from IP: {client_ip} (attempt #{attempts_data["count"]})')
+                flash('Invalid username or password.', 'error')
+                
+        except Exception as e:
+            logger.error(f'Login error for {form.username.data}: {str(e)}')
+            flash('An error occurred during login. Please try again.', 'error')
     
     return render_template('auth/login.html', title='Sign In', form=form)
 
 @bp.route('/register', methods=['GET', 'POST'])
 def register():
-    """Enhanced registration route"""
+    """User registration with proper form handling"""
     if current_user.is_authenticated:
-        return redirect(url_for('main.dashboard'))
+        return redirect(url_for('main.index'))
     
     form = RegistrationForm()
     if form.validate_on_submit():
         try:
+            logger.info(f'Registration attempt: {form.username.data} ({form.email.data})')
+            
+            # Create user
             user = User(
-                username=form.username.data,
+                username=form.username.data.lower(),
                 email=form.email.data.lower(),
                 first_name=form.first_name.data,
                 last_name=form.last_name.data,
                 phone=form.phone.data,
-                student_id=form.student_id.data,
+                student_id=form.student_id.data.upper(),
                 course=form.course.data,
                 year_of_study=form.year_of_study.data,
                 department=form.department.data,
                 is_hosteller=form.is_hosteller.data,
-                hostel_name=form.hostel_name.data if form.is_hosteller.data else None,
-                room_number=form.room_number.data if form.is_hosteller.data else None
+                hostel_name=form.hostel_name.data if form.is_hosteller.data else '',
+                room_number=form.room_number.data if form.is_hosteller.data else '',
+                is_verified=False,
+                is_active=True,
+                date_joined=datetime.utcnow()
             )
-            user.set_password(form.password.data)
             
+            user.set_password(form.password.data)
             db.session.add(user)
             db.session.commit()
             
-            flash('Registration successful! You can now log in.', 'success')
+            logger.info(f'Registration successful: {form.username.data}')
+            flash('🎉 Registration successful! Welcome to CampusConnect. You can now log in.', 'success')
             return redirect(url_for('auth.login'))
             
         except Exception as e:
             db.session.rollback()
-            flash('An error occurred during registration. Please try again.', 'error')
-            current_app.logger.error(f'Registration error: {str(e)}')
+            logger.error(f'Registration error: {str(e)}')
+            flash('Registration failed. Please try again.', 'error')
     
     return render_template('auth/register.html', title='Register', form=form)
 
 @bp.route('/logout')
 @login_required
 def logout():
-    """Logout route"""
+    """Enhanced logout route"""
+    username = current_user.username if current_user.is_authenticated else 'Unknown'
     logout_user()
+    logger.info(f'User logged out: {username}')
     flash('You have been logged out successfully.', 'info')
     return redirect(url_for('main.index'))
+
+@bp.route('/db-health')
+def database_health():
+    """Database health check endpoint for monitoring"""
+    try:
+        health_status = db_manager.test_connection()
+        
+        if health_status['status'] == 'connected':
+            return jsonify({
+                'status': 'healthy',
+                'database': health_status,
+                'timestamp': datetime.utcnow().isoformat()
+            }), 200
+        else:
+            return jsonify({
+                'status': 'unhealthy',
+                'error': health_status,
+                'timestamp': datetime.utcnow().isoformat()
+            }), 503
+            
+    except Exception as e:
+        logger.error(f'Database health check failed: {str(e)}')
+        return jsonify({
+            'status': 'error',
+            'error': str(e),
+            'timestamp': datetime.utcnow().isoformat()
+        }), 500
 
 @bp.route('/profile')
 @login_required
@@ -122,8 +231,8 @@ def edit_profile():
     if form.validate_on_submit():
         try:
             # Handle profile picture upload
-            if form.profile_image.data:
-                picture_file = save_profile_picture(form.profile_image.data)
+            if form.picture.data:
+                picture_file = save_profile_picture(form.picture.data)
                 current_user.profile_image = picture_file
             
             # Update user information
@@ -233,6 +342,3 @@ def unfollow(username):
     db.session.commit()
     flash(f'You are no longer following {user.get_full_name()}.', 'info')
     return redirect(url_for('auth.user_profile', username=username))
-
-# Import datetime at the top
-from datetime import datetime

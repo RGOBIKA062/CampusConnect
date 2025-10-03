@@ -41,7 +41,7 @@ class User(UserMixin, db.Model):
     last_name = db.Column(db.String(50), nullable=False)
     phone = db.Column(db.String(15))
     bio = db.Column(db.Text)
-    profile_image = db.Column(db.String(200), default='default.jpg')
+    profile_image = db.Column(db.String(200), default='default-avatar.png')
     
     # Academic Information
     student_id = db.Column(db.String(20), unique=True, nullable=False)

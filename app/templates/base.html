@@ -65,8 +65,8 @@
                 <ul class="navbar-nav me-auto">
                     {% if current_user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('main.dashboard') }}">
-                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        <a class="nav-link" href="{{ url_for('main.explore') }}">
+                            <i class="fas fa-compass me-1"></i>Explore
                         </a>
                     </li>
                     {% endif %}
@@ -185,9 +185,8 @@
                     <!-- User Dropdown -->
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                            <img src="{{ url_for('static', filename='uploads/profiles/' + current_user.profile_image) }}" 
-                                 alt="Profile" class="rounded-circle me-2" width="32" height="32"
-                                 onerror="this.src='{{ url_for('static', filename='images/default-avatar.png') }}'">
+                            <img src="{% if current_user.profile_image and current_user.profile_image != 'default-avatar.png' %}{{ url_for('static', filename='uploads/profiles/' + current_user.profile_image) }}{% else %}{{ url_for('static', filename='images/default-avatar.png') }}{% endif %}" 
+                                 alt="Profile" class="rounded-circle me-2" width="32" height="32">
                             <span class="d-none d-lg-inline">{{ current_user.first_name }}</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0">
@@ -207,8 +206,8 @@
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="{{ url_for('main.dashboard') }}">
-                                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                                <a class="dropdown-item" href="{{ url_for('main.explore') }}">
+                                    <i class="fas fa-compass me-2"></i>Explore
                                 </a>
                             </li>
                             <li><hr class="dropdown-divider"></li>
