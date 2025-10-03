@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+
+{% block title %}🎯 Borrow & Share Hub - CampusConnect{% endblock %}
+
+{% block extra_css %}
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 4rem 0;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="1" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="1" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+}
+
+.search-box {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    position: relative;
+    z-index: 2;
+}
+
+.item-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.item-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.item-card .card-img-top {
+    height: 200px;
+    object-fit: cover;
+    position: relative;
+}
+
+.item-status {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.status-available {
+    background: #10b981;
+    color: white;
+}
+
+.status-borrowed {
+    background: #f59e0b;
+    color: white;
+}
+
+.condition-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+}
+
+.stats-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.filter-section {
+    background: #f8fafc;
+    padding: 1.5rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+}
+
+.btn-filter {
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 0.5rem 1.5rem;
+    margin: 0.25rem;
+    transition: all 0.3s ease;
+}
+
+.btn-filter:hover {
+    background: #5a67d8;
+    transform: translateY(-2px);
+}
+
+.btn-filter.active {
+    background: #4c51bf;
+    box-shadow: 0 5px 15px rgba(76, 81, 191, 0.4);
+}
+
+.floating-add-btn {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+    font-size: 1.5rem;
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.floating-add-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 15px 40px rgba(16, 185, 129, 0.6);
+}
+
+.pagination .page-link {
+    border-radius: 10px;
+    margin: 0 0.25rem;
+    border: none;
+    color: #667eea;
+}
+
+.pagination .page-link:hover {
+    background-color: #667eea;
+    color: white;
+}
+
+.featured-section {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 2rem 0;
+    }
+    
+    .search-box {
+        padding: 1rem;
+    }
+    
+    .floating-add-btn {
+        bottom: 1rem;
+        right: 1rem;
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="text-center mb-4">
+                    <h1 class="display-4 fw-bold mb-3">🎯 Borrow & Share Hub</h1>
+                    <p class="lead">Connect, Share, and Build Community through Smart Item Sharing</p>
+                </div>
+                
+                <!-- Advanced Search Box -->
+                <div class="search-box">
+                    <form method="GET" action="{{ url_for('borrow_share.index') }}" class="row g-3">
+                        <div class="col-md-6">
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   name="search" 
+                                   value="{{ search_query or '' }}" 
+                                   placeholder="🔍 Search items, brands, or descriptions...">
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-select form-select-lg" name="category">
+                                <option value="">All Categories</option>
+                                {% for cat in categories or [] %}
+                                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-select form-select-lg" name="condition">
+                                <option value="">Any Condition</option>
+                                <option value="Excellent" {% if selected_condition == 'Excellent' %}selected{% endif %}>Excellent</option>
+                                <option value="Good" {% if selected_condition == 'Good' %}selected{% endif %}>Good</option>
+                                <option value="Fair" {% if selected_condition == 'Fair' %}selected{% endif %}>Fair</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<div class="container mb-4">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="stats-card">
+                <h3 class="fw-bold">{{ stats.total_items or 0 }}</h3>
+                <p class="mb-0">📦 Available Items</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card">
+                <h3 class="fw-bold">{{ stats.active_borrows or 0 }}</h3>
+                <p class="mb-0">🔄 Active Borrows</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card">
+                <h3 class="fw-bold">{{ stats.total_users or 0 }}</h3>
+                <p class="mb-0">👥 Community Members</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Items Section -->
+{% if featured_items %}
+<div class="container mb-4">
+    <div class="featured-section">
+        <h2 class="fw-bold mb-3">✨ Featured Items</h2>
+        <div class="row">
+            {% for item in featured_items %}
+            <div class="col-md-4 mb-3">
+                <div class="card bg-white text-dark">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ item.title }}</h5>
+                        <p class="card-text text-muted">{{ item.category }}</p>
+                        <a href="{{ url_for('borrow_share.view_item', id=item.id) }}" class="btn btn-outline-primary btn-sm">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Items Grid -->
+<div class="container">
+    {% if items and items.items %}
+    <div class="row">
+        {% for item in items.items %}
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="item-card">
+                <div class="position-relative">
+                    <img src="{{ url_for('static', filename='images/placeholder.jpg') }}" 
+                         class="card-img-top" 
+                         alt="{{ item.title }}"
+                         onerror="this.src='https://via.placeholder.com/400x200/667eea/ffffff?text=📦+{{ item.title[:10] }}'">
+                    <span class="item-status status-{% if item.is_available %}available{% else %}borrowed{% endif %}">
+                        {% if item.is_available %}Available{% else %}Borrowed{% endif %}
+                    </span>
+                    <span class="condition-badge">{{ item.condition }}</span>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">{{ item.title }}</h5>
+                    <p class="card-text text-muted small">{{ item.description[:80] }}...</p>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary">{{ item.category }}</span>
+                        <small class="text-muted">📍 {{ item.pickup_location or 'Campus' }}</small>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            👤 {{ item.owner.first_name }} {{ item.owner.last_name[0] if item.owner.last_name else '' }}.
+                        </small>
+                        <a href="{{ url_for('borrow_share.view_item', id=item.id) }}" 
+                           class="btn btn-outline-primary btn-sm">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- No Items Found -->
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="fas fa-search fa-4x text-muted"></i>
+        </div>
+        <h3 class="text-muted">No items found</h3>
+        <p class="text-muted">Be the first to share an item with the community!</p>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('borrow_share.add_item') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-plus"></i> Add First Item
+        </a>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-sign-in-alt"></i> Login to Add Items
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Floating Add Button -->
+{% if current_user.is_authenticated %}
+<button class="floating-add-btn" onclick="window.location.href='{{ url_for('borrow_share.add_item') }}'" title="Add New Item">
+    <i class="fas fa-plus"></i>
+</button>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Smooth scroll and animations
+document.addEventListener('DOMContentLoaded', function() {
+    // Add smooth animations to cards
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    });
+
+    document.querySelectorAll('.item-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        observer.observe(card);
+    });
+});
+</script>
+{% endblock %}

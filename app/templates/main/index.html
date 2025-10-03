@@ -1,0 +1,585 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" data-aos="fade-up">
+    <div class="container">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6 hero-content">
+                <h1 class="hero-title" data-aos="fade-right" data-aos-delay="200">
+                    Your Campus,
+                    <span class="text-gradient">Connected</span>
+                </h1>
+                <p class="hero-subtitle" data-aos="fade-right" data-aos-delay="400">
+                    The ultimate platform for students to borrow, share, discover, volunteer, 
+                    and connect. Experience campus life like never before with our extraordinary features.
+                </p>
+                <div class="d-flex flex-wrap gap-3" data-aos="fade-up" data-aos-delay="600">
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-light btn-lg hover-lift">
+                        <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                    </a>
+                    <a href="{{ url_for('main.explore') }}" class="btn btn-outline-light btn-lg hover-lift">
+                        <i class="fas fa-compass me-2"></i>Explore Features
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg hover-lift">
+                        <i class="fas fa-rocket me-2"></i>Get Started Free
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg hover-lift">
+                        <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left" data-aos-delay="300">
+                <div class="hero-illustration text-center">
+                    <div class="hero-cards-container position-relative">
+                        <!-- Floating Feature Cards -->
+                        <div class="floating-card" style="--delay: 0s">
+                            <div class="card shadow-lg border-0">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-exchange-alt text-primary fa-2x mb-2"></i>
+                                    <h6 class="fw-bold">Borrow & Share</h6>
+                                    <small class="text-muted">Share resources easily</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="floating-card" style="--delay: 0.5s">
+                            <div class="card shadow-lg border-0">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-search text-warning fa-2x mb-2"></i>
+                                    <h6 class="fw-bold">Lost & Found</h6>
+                                    <small class="text-muted">Never lose anything</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="floating-card" style="--delay: 1s">
+                            <div class="card shadow-lg border-0">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-hands-helping text-success fa-2x mb-2"></i>
+                                    <h6 class="fw-bold">Volunteer</h6>
+                                    <small class="text-muted">Make a difference</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="floating-card" style="--delay: 1.5s">
+                            <div class="card shadow-lg border-0">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-book text-info fa-2x mb-2"></i>
+                                    <h6 class="fw-bold">Book Market</h6>
+                                    <small class="text-muted">Buy & sell books</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scroll Indicator -->
+    <div class="scroll-indicator text-center" data-aos="fade-up" data-aos-delay="800">
+        <a href="#features" class="text-white text-decoration-none">
+            <div class="scroll-arrow">
+                <i class="fas fa-chevron-down fa-2x"></i>
+            </div>
+            <small class="d-block mt-2">Discover More</small>
+        </a>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5 bg-white" id="stats">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-2 col-md-4 col-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="stats-card">
+                    <div class="stats-number">{{ stats.total_users }}</div>
+                    <div class="stats-label">Active Students</div>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="stats-card">
+                    <div class="stats-number">{{ stats.total_items }}</div>
+                    <div class="stats-label">Items Shared</div>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="stats-card">
+                    <div class="stats-number">{{ stats.total_books }}</div>
+                    <div class="stats-label">Books Available</div>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="stats-card">
+                    <div class="stats-number">{{ stats.total_notes }}</div>
+                    <div class="stats-label">Notes Shared</div>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6" data-aos="fade-up" data-aos-delay="500">
+                <div class="stats-card">
+                    <div class="stats-number">{{ stats.active_volunteers }}</div>
+                    <div class="stats-label">Volunteers</div>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6" data-aos="fade-up" data-aos-delay="600">
+                <div class="stats-card">
+                    <div class="stats-number">99</div>
+                    <div class="stats-label">% Satisfaction</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-gray-50" id="features">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h2 class="display-4 fw-bold text-gradient mb-3">Extraordinary Features</h2>
+            <p class="lead text-muted">Everything you need for an amazing campus experience</p>
+        </div>
+        <div class="row g-4">
+            <!-- Borrow & Share -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="feature-card">
+                    <div class="feature-icon primary">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Borrow & Share</h4>
+                    <p class="text-muted mb-4">
+                        Share items with fellow students. From textbooks to electronics, 
+                        create a sharing economy within your campus community.
+                    </p>
+                    <ul class="list-unstyled text-start">
+                        <li><i class="fas fa-check text-success me-2"></i>Smart matching algorithm</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Rating & review system</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Real-time availability</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Secure transactions</li>
+                    </ul>
+                    <a href="{{ url_for('borrow_share.index') }}" class="btn btn-primary mt-3">
+                        <i class="fas fa-arrow-right me-2"></i>Explore
+                    </a>
+                </div>
+            </div>
+
+            <!-- Lost & Found -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="feature-card">
+                    <div class="feature-icon warning">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Lost & Found</h4>
+                    <p class="text-muted mb-4">
+                        AI-powered matching system to reunite you with your lost items. 
+                        Upload photos and get smart suggestions for matches.
+                    </p>
+                    <ul class="list-unstyled text-start">
+                        <li><i class="fas fa-check text-success me-2"></i>AI-powered matching</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Image recognition</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Location mapping</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Instant notifications</li>
+                    </ul>
+                    <a href="{{ url_for('lost_found.index') }}" class="btn btn-warning text-white mt-3">
+                        <i class="fas fa-arrow-right me-2"></i>Explore
+                    </a>
+                </div>
+            </div>
+            <!-- Volunteer -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="feature-card">
+                    <div class="feature-icon success">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Volunteer Hub</h4>
+                    <p class="text-muted mb-4">
+                        Join volunteer activities, earn badges, and make a positive impact. 
+                        Connect with like-minded students and organizations.
+                    </p>
+                    <ul class="list-unstyled text-start">
+                        <li><i class="fas fa-check text-success me-2"></i>Skill-based matching</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Achievement system</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Event management</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Impact tracking</li>
+                    </ul>
+                    <a href="{{ url_for('volunteer.index') }}" class="btn btn-success mt-3">
+                        <i class="fas fa-arrow-right me-2"></i>Explore
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Book Marketplace -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="feature-card">
+                    <div class="feature-icon info">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Book Marketplace</h4>
+                    <p class="text-muted mb-4">
+                        Buy and sell academic books with fellow students. Get the best deals 
+                        and find exactly what you need for your courses.
+                    </p>
+                    <ul class="list-unstyled text-start">
+                        <li><i class="fas fa-check text-success me-2"></i>Price comparison</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Condition assessment</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Wishlist system</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Secure payments</li>
+                    </ul>
+                    <a href="{{ url_for('books.index') }}" class="btn btn-info mt-3">
+                        <i class="fas fa-arrow-right me-2"></i>Explore
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Notes Sharing -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
+                <div class="feature-card">
+                    <div class="feature-icon secondary">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Notes Sharing</h4>
+                    <p class="text-muted mb-4">
+                        Access and share study materials with your classmates. 
+                        Collaborative learning made easy with our smart platform.
+                    </p>
+                    <ul class="list-unstyled text-start">
+                        <li><i class="fas fa-check text-success me-2"></i>PDF viewer & annotations</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Subject categorization</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Rating system</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Advanced search</li>
+                    </ul>
+                    <a href="{{ url_for('notes.index') }}" class="btn btn-secondary mt-3">
+                        <i class="fas fa-arrow-right me-2"></i>Explore
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Community -->
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="600">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #8b5cf6, #3b82f6);">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Community</h4>
+                    <p class="text-muted mb-4">
+                        Connect with students across your campus. Build networks, 
+                        make friends, and create lasting relationships.
+                    </p>
+                    <ul class="list-unstyled text-start">
+                        <li><i class="fas fa-check text-success me-2"></i>Profile customization</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Follow system</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Real-time chat</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Event notifications</li>
+                    </ul>
+                    <a href="{{ url_for('main.explore') }}" class="btn" style="background: linear-gradient(135deg, #8b5cf6, #3b82f6); color: white;">
+                        <i class="fas fa-arrow-right me-2"></i>Explore
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Content -->
+{% if featured_items or recent_notes %}
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h2 class="display-5 fw-bold mb-3">Featured Content</h2>
+            <p class="lead text-muted">Discover what's trending on campus</p>
+        </div>
+        
+        <div class="row">
+            <!-- Featured Items -->
+            {% if featured_items %}
+            <div class="col-lg-6 mb-4">
+                <h4 class="fw-bold mb-4" data-aos="fade-right">
+                    <i class="fas fa-star text-warning me-2"></i>Featured Items
+                </h4>
+                <div class="row g-3">
+                    {% for item in featured_items[:4] %}
+                    <div class="col-md-6" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+                        <div class="card border-0 shadow-sm hover-lift">
+                            <div class="card-body">
+                                <h6 class="card-title fw-bold">{{ item.title }}</h6>
+                                <p class="card-text text-muted small">{{ item.description[:50] }}...</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-primary">{{ item.category }}</span>
+                                    <small class="text-success">Available</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('borrow_share.index') }}" class="btn btn-outline-primary">
+                        View All Items <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Recent Notes -->
+            {% if recent_notes %}
+            <div class="col-lg-6 mb-4">
+                <h4 class="fw-bold mb-4" data-aos="fade-left">
+                    <i class="fas fa-clock text-info me-2"></i>Recent Notes
+                </h4>
+                <div class="row g-3">
+                    {% for note in recent_notes %}
+                    <div class="col-md-6" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 + 200 }}">
+                        <div class="card border-0 shadow-sm hover-lift">
+                            <div class="card-body">
+                                <h6 class="card-title fw-bold">{{ note.title }}</h6>
+                                <p class="card-text text-muted small">{{ note.subject }} • {{ note.topic }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-star text-warning me-1"></i>
+                                        <small>{{ "%.1f"|format(note.rating) }}</small>
+                                    </div>
+                                    <small class="text-muted">{{ note.download_count }} downloads</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('notes.index') }}" class="btn btn-outline-info">
+                        View All Notes <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="py-5 bg-gradient text-white">
+    <div class="container text-center">
+        <div class="row justify-content-center">
+            <div class="col-lg-8" data-aos="fade-up">
+                <h2 class="display-5 fw-bold mb-4">Ready to Transform Your Campus Experience?</h2>
+                <p class="lead mb-5">
+                    Join thousands of students who are already using CampusConnect to 
+                    make their campus life more connected, efficient, and enjoyable.
+                </p>
+                {% if not current_user.is_authenticated %}
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg hover-lift">
+                        <i class="fas fa-rocket me-2"></i>Get Started Free
+                    </a>
+                    <a href="{{ url_for('main.explore') }}" class="btn btn-outline-light btn-lg hover-lift">
+                        <i class="fas fa-play me-2"></i>Take a Tour
+                    </a>
+                </div>
+                {% else %}
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-light btn-lg hover-lift">
+                    <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block styles %}
+<style>
+/* Hero floating cards animation */
+.floating-card {
+    position: absolute;
+    animation: float 6s ease-in-out infinite;
+    animation-delay: var(--delay);
+}
+
+.floating-card:nth-child(1) { top: 10%; left: 10%; }
+.floating-card:nth-child(2) { top: 20%; right: 10%; }
+.floating-card:nth-child(3) { bottom: 30%; left: 20%; }
+.floating-card:nth-child(4) { bottom: 10%; right: 20%; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    33% { transform: translateY(-20px) rotate(1deg); }
+    66% { transform: translateY(-10px) rotate(-1deg); }
+}
+
+.hero-cards-container {
+    height: 400px;
+    width: 100%;
+}
+
+.scroll-indicator {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.scroll-arrow {
+    animation: bounce 2s infinite;
+}
+
+/* Enhanced card hover effects */
+.hover-lift {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-lift:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+
+/* Gradient text animation */
+.text-gradient {
+    background: linear-gradient(45deg, #3b82f6, #06b6d4, #8b5cf6);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 4s ease-in-out infinite;
+}
+
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* Stats counter animation */
+.stats-number {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: countUp 1s ease-out forwards;
+}
+
+@keyframes countUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Feature cards enhanced styling */
+.feature-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.feature-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.5s;
+}
+
+.feature-card:hover::after {
+    left: 100%;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .floating-card {
+        position: relative;
+        margin: 1rem;
+        animation: none;
+    }
+    
+    .hero-cards-container {
+        height: auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Enhanced counter animation
+document.addEventListener('DOMContentLoaded', function() {
+    const observerOptions = {
+        threshold: 0.7,
+        rootMargin: '0px 0px -100px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const target = entry.target;
+                const finalNumber = parseInt(target.textContent);
+                animateCounter(target, finalNumber);
+                observer.unobserve(target);
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('.stats-number').forEach(counter => {
+        observer.observe(counter);
+    });
+    
+    function animateCounter(element, target) {
+        let current = 0;
+        const increment = target / 50; // 50 steps
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                element.textContent = target;
+                clearInterval(timer);
+            } else {
+                element.textContent = Math.floor(current);
+            }
+        }, 30);
+    }
+});
+
+// Parallax effect for hero section
+window.addEventListener('scroll', () => {
+    const scrolled = window.pageYOffset;
+    const heroSection = document.querySelector('.hero-section');
+    if (heroSection) {
+        const rate = scrolled * -0.3;
+        heroSection.style.transform = `translateY(${rate}px)`;
+    }
+});
+
+// Add particle effect to hero section
+function createParticles() {
+    const hero = document.querySelector('.hero-section');
+    if (!hero) return;
+    
+    for (let i = 0; i < 50; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.cssText = `
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            left: ${Math.random() * 100}%;
+            top: ${Math.random() * 100}%;
+            animation: float ${Math.random() * 3 + 2}s ease-in-out infinite;
+            animation-delay: ${Math.random() * 2}s;
+        `;
+        hero.appendChild(particle);
+    }
+}
+
+// Initialize particles
+createParticles();
+</script>
+{% endblock %}
