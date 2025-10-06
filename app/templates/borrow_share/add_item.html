@@ -1,452 +1,319 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
-{% block title %}✨ Add Amazing Item - CampusConnect{% endblock %}
+{% block title %}Add New Item - Borrow & Share{% endblock %}
 
 {% block extra_css %}
 <style>
-.add-item-hero {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    color: white;
-    padding: 3rem 0;
-    margin-bottom: 2rem;
-}
-
-.form-card {
-    background: white;
-    border-radius: 20px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-    padding: 2rem;
-    margin-bottom: 2rem;
-}
-
-.form-section {
-    margin-bottom: 2rem;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid #e5e7eb;
-}
-
-.form-section:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-}
-
-.section-title {
-    color: #10b981;
-    font-weight: bold;
-    margin-bottom: 1rem;
-    display: flex;
-    align-items: center;
-}
-
-.section-title i {
-    margin-right: 0.5rem;
-    font-size: 1.2rem;
-}
-
-.form-control, .form-select {
-    border-radius: 10px;
-    border: 2px solid #e5e7eb;
-    transition: all 0.3s ease;
-}
-
-.form-control:focus, .form-select:focus {
-    border-color: #10b981;
-    box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.25);
-}
-
-.btn-add-item {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    border: none;
-    color: white;
-    padding: 1rem 2rem;
-    border-radius: 15px;
-    font-weight: bold;
-    font-size: 1.1rem;
-    transition: all 0.3s ease;
-}
-
-.btn-add-item:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
-    color: white;
-}
-
-.category-icons {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 1rem;
-    margin-top: 1rem;
-}
-
-.category-option {
-    background: white;
-    border: 2px solid #e5e7eb;
-    border-radius: 10px;
-    padding: 1rem;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.category-option:hover {
-    border-color: #10b981;
-    transform: translateY(-2px);
-}
-
-.category-option.selected {
-    border-color: #10b981;
-    background: rgba(16, 185, 129, 0.1);
-}
-
-.category-option i {
-    font-size: 2rem;
-    color: #10b981;
-    display: block;
-    margin-bottom: 0.5rem;
-}
-
-.tips-section {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border-radius: 15px;
-    padding: 1.5rem;
-    margin-bottom: 2rem;
-}
-
-.condition-selector {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    gap: 1rem;
-    margin-top: 1rem;
-}
-
-.condition-option {
-    background: white;
-    border: 2px solid #e5e7eb;
-    border-radius: 10px;
-    padding: 1rem;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.condition-option:hover {
-    border-color: #10b981;
-}
-
-.condition-option.selected {
-    border-color: #10b981;
-    background: rgba(16, 185, 129, 0.1);
-}
-
-@media (max-width: 768px) {
-    .add-item-hero {
-        padding: 2rem 0;
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.1);
+        --transition-smooth: all 0.4s ease;
+        --border-radius: 20px;
     }
-    
+
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    .hero-section {
+        background: var(--primary-gradient);
+        padding: 80px 0 60px;
+        margin-bottom: 60px;
+        color: white;
+        text-align: center;
+        clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 900;
+        margin-bottom: 20px;
+        text-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .form-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
     .form-card {
-        padding: 1rem;
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-soft);
+        overflow: hidden;
+        position: relative;
     }
-    
-    .category-icons {
-        grid-template-columns: repeat(2, 1fr);
+
+    .form-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: var(--primary-gradient);
     }
-}
+
+    .form-header {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        padding: 40px;
+        text-align: center;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .form-header h2 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 15px;
+    }
+
+    .form-body {
+        padding: 50px;
+    }
+
+    .form-group {
+        margin-bottom: 35px;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 12px;
+        display: block;
+        font-size: 1.1rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 18px 25px;
+        border: 2px solid #e2e8f0;
+        border-radius: 15px;
+        font-size: 1.1rem;
+        transition: var(--transition-smooth);
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .form-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667eea' stroke-width='2'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 20px center;
+        background-size: 20px;
+        padding-right: 55px;
+        cursor: pointer;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .btn-submit {
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        padding: 20px 60px;
+        border-radius: 50px;
+        font-size: 1.3rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        box-shadow: var(--shadow-soft);
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 0 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-cancel {
+        background: transparent;
+        color: #64748b;
+        border: 2px solid #e2e8f0;
+        padding: 18px 40px;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        margin-right: 20px;
+        transition: var(--transition-smooth);
+    }
+
+    .btn-cancel:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        color: #475569;
+        text-decoration: none;
+        transform: translateY(-2px);
+    }
+
+    .submit-container {
+        text-align: center;
+        padding-top: 30px;
+        border-top: 1px solid #e2e8f0;
+        margin-top: 40px;
+    }
+
+    .required {
+        color: #ef4444;
+        margin-left: 4px;
+    }
+
+    .alert {
+        border-radius: 15px;
+        padding: 20px 25px;
+        margin-bottom: 30px;
+        border: none;
+        font-weight: 500;
+    }
+
+    .alert-success {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        color: #065f46;
+        border-left: 5px solid #10b981;
+    }
+
+    .alert-danger {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        color: #991b1b;
+        border-left: 5px solid #ef4444;
+    }
+
+    @media (max-width: 768px) {
+        .hero-title { font-size: 2.5rem; }
+        .form-container { margin: 0 20px; }
+        .form-body { padding: 30px 25px; }
+        .btn-submit { width: 100%; margin-top: 15px; }
+        .btn-cancel { width: 100%; margin-right: 0; margin-bottom: 15px; }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
-<section class="add-item-hero">
+<section class="hero-section">
     <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-8 text-center">
-                <h1 class="display-5 fw-bold mb-3">✨ Add Amazing Item</h1>
-                <p class="lead">Share your resources and build a stronger community</p>
-            </div>
-        </div>
+        <h1 class="hero-title">
+            <i class="fas fa-plus-circle me-3"></i>
+            Add New Item
+        </h1>
+        <p class="lead">Share your items with the community</p>
     </div>
 </section>
 
-<!-- Tips Section -->
 <div class="container">
-    <div class="tips-section">
-        <h4 class="fw-bold mb-3"><i class="fas fa-lightbulb me-2"></i>Pro Tips for Great Listings</h4>
-        <div class="row">
-            <div class="col-md-4">
-                <p class="mb-2"><strong>📸 Great Photos:</strong> Clear, well-lit images attract more borrowers</p>
+    <div class="form-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="form-card">
+            <div class="form-header">
+                <h2>Share Your Item</h2>
+                <p>Fill in the details below to list your item</p>
             </div>
-            <div class="col-md-4">
-                <p class="mb-2"><strong>📝 Detailed Description:</strong> Include condition, usage, and special features</p>
-            </div>
-            <div class="col-md-4">
-                <p class="mb-0"><strong>📍 Clear Location:</strong> Specify pickup location for easy coordination</p>
-            </div>
-        </div>
-    </div>
-</div>
 
-<!-- Add Item Form -->
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <div class="form-card">
-                <form method="POST" enctype="multipart/form-data" id="addItemForm">
-                    <!-- Basic Information Section -->
-                    <div class="form-section">
-                        <h3 class="section-title">
-                            <i class="fas fa-info-circle"></i>Basic Information
-                        </h3>
-                        <div class="row">
-                            <div class="col-md-8">
-                                <div class="mb-3">
-                                    <label for="title" class="form-label fw-bold">Item Title *</label>
-                                    <input type="text" class="form-control" id="title" name="title" required
-                                           placeholder="e.g., MacBook Pro 13-inch, Scientific Calculator">
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="estimated_value" class="form-label fw-bold">Estimated Value (₹)</label>
-                                    <input type="number" class="form-control" id="estimated_value" name="estimated_value"
-                                           placeholder="e.g., 5000" min="0" step="100">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="description" class="form-label fw-bold">Description *</label>
-                            <textarea class="form-control" id="description" name="description" rows="4" required
-                                      placeholder="Describe your item's features, condition, usage instructions, and any accessories included..."></textarea>
-                        </div>
+            <div class="form-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+
+                    <div class="form-group">
+                        <label for="title" class="form-label">
+                            Item Title<span class="required">*</span>
+                        </label>
+                        {{ form.title(class="form-control") }}
+                        {% for error in form.title.errors %}
+                            <div class="text-danger mt-2">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
-                    <!-- Category Section -->
-                    <div class="form-section">
-                        <h3 class="section-title">
-                            <i class="fas fa-tags"></i>Category &amp; Details
-                        </h3>
-                        <input type="hidden" id="category" name="category" required>
-                        <div class="category-icons">
-                            {% for cat in categories %}
-                            <div class="category-option" onclick="selectCategory('{{ cat }}', this)">
-                                <i class="fas fa-{{ 'laptop' if 'Electronic' in cat else 'book' if 'Book' in cat else 'dumbbell' if 'Sport' in cat else 'music' if 'Musical' in cat else 'tools' if 'Tool' in cat else 'tshirt' if 'Clothing' in cat else 'home' if 'Home' in cat else 'car' if 'Transport' in cat else 'palette-brush' if 'Art' in cat else 'boxes' }}"></i>
-                                <div class="fw-bold">{{ cat }}</div>
-                            </div>
-                            {% endfor %}
-                        </div>
-                        
-                        <div class="row mt-4">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="brand" class="form-label fw-bold">Brand</label>
-                                    <input type="text" class="form-control" id="brand" name="brand"
-                                           placeholder="e.g., Apple, Sony, Canon">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="model" class="form-label fw-bold">Model</label>
-                                    <input type="text" class="form-control" id="model" name="model"
-                                           placeholder="e.g., iPhone 13, Alpha 7R IV">
-                                </div>
-                            </div>
-                        </div>
+                    <div class="form-group">
+                        <label for="description" class="form-label">
+                            Description<span class="required">*</span>
+                        </label>
+                        {{ form.description(class="form-control") }}
+                        {% for error in form.description.errors %}
+                            <div class="text-danger mt-2">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
-                    <!-- Condition Section -->
-                    <div class="form-section">
-                        <h3 class="section-title">
-                            <i class="fas fa-star"></i>Condition
-                        </h3>
-                        <input type="hidden" id="condition" name="condition" required>
-                        <div class="condition-selector">
-                            <div class="condition-option" onclick="selectCondition('Excellent', this)">
-                                <div class="fw-bold text-success">Excellent</div>
-                                <small>Like new condition</small>
-                            </div>
-                            <div class="condition-option" onclick="selectCondition('Good', this)">
-                                <div class="fw-bold text-primary">Good</div>
-                                <small>Minor wear, fully functional</small>
-                            </div>
-                            <div class="condition-option" onclick="selectCondition('Fair', this)">
-                                <div class="fw-bold text-warning">Fair</div>
-                                <small>Visible wear, works well</small>
-                            </div>
-                            <div class="condition-option" onclick="selectCondition('Poor', this)">
-                                <div class="fw-bold text-danger">Poor</div>
-                                <small>Significant wear</small>
-                            </div>
-                        </div>
+                    <div class="form-group">
+                        <label for="category" class="form-label">
+                            Category<span class="required">*</span>
+                        </label>
+                        {{ form.category(class="form-control form-select") }}
+                        {% for error in form.category.errors %}
+                            <div class="text-danger mt-2">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
-                    <!-- Borrowing Terms Section -->
-                    <div class="form-section">
-                        <h3 class="section-title">
-                            <i class="fas fa-handshake"></i>Borrowing Terms
-                        </h3>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="max_borrow_days" class="form-label fw-bold">Max Borrow Days *</label>
-                                    <select class="form-select" id="max_borrow_days" name="max_borrow_days" required>
-                                        <option value="1">1 Day</option>
-                                        <option value="3">3 Days</option>
-                                        <option value="7" selected>1 Week</option>
-                                        <option value="14">2 Weeks</option>
-                                        <option value="30">1 Month</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="deposit_amount" class="form-label fw-bold">Security Deposit (₹)</label>
-                                    <input type="number" class="form-control" id="deposit_amount" name="deposit_amount"
-                                           placeholder="0" min="0" step="100" value="0">
-                                    <small class="text-muted">Optional security deposit</small>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <div class="form-check mt-4">
-                                        <input class="form-check-input" type="checkbox" id="delivery_available" name="delivery_available">
-                                        <label class="form-check-label fw-bold" for="delivery_available">
-                                            Delivery Available
-                                        </label>
-                                    </div>
-                                    <div id="delivery_options" style="display: none;" class="mt-2">
-                                        <label for="delivery_radius" class="form-label">Delivery Radius (km)</label>
-                                        <input type="number" class="form-control" id="delivery_radius" name="delivery_radius"
-                                               placeholder="5" min="1" max="50" value="5">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="form-group">
+                        <label for="condition" class="form-label">
+                            Condition<span class="required">*</span>
+                        </label>
+                        {{ form.condition(class="form-control form-select") }}
+                        {% for error in form.condition.errors %}
+                            <div class="text-danger mt-2">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
-                    <!-- Location Section -->
-                    <div class="form-section">
-                        <h3 class="section-title">
-                            <i class="fas fa-map-marker-alt"></i>Pickup Location
-                        </h3>
-                        <div class="mb-3">
-                            <label for="pickup_location" class="form-label fw-bold">Pickup Location *</label>
-                            <input type="text" class="form-control" id="pickup_location" name="pickup_location" required
-                                   placeholder="e.g., Main Library, Hostel A Block, Computer Lab">
-                            <small class="text-muted">Specify where borrowers can collect the item</small>
-                        </div>
+                    <div class="form-group">
+                        <label for="pickup_location" class="form-label">
+                            Pickup Location<span class="required">*</span>
+                        </label>
+                        {{ form.pickup_location(class="form-control") }}
+                        {% for error in form.pickup_location.errors %}
+                            <div class="text-danger mt-2">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
-                    <!-- Submit Section -->
-                    <div class="text-center">
-                        <button type="submit" class="btn btn-add-item btn-lg">
-                            <i class="fas fa-plus-circle me-2"></i>Add Item to Share
+                    <div class="form-group">
+                        <label for="max_borrow_days" class="form-label">
+                            Maximum Borrow Days<span class="required">*</span>
+                        </label>
+                        {{ form.max_borrow_days(class="form-control") }}
+                        {% for error in form.max_borrow_days.errors %}
+                            <div class="text-danger mt-2">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="primary_image" class="form-label">
+                            Primary Image<span class="required">*</span>
+                        </label>
+                        {{ form.primary_image(class="form-control") }}
+                        {% for error in form.primary_image.errors %}
+                            <div class="text-danger mt-2">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="submit-container">
+                        <a href="{{ url_for('borrow_share.index') }}" class="btn-cancel">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn-submit">
+                            Add Item
                         </button>
-                        <div class="mt-3">
-                            <small class="text-muted">By adding this item, you agree to our sharing guidelines and terms.</small>
-                        </div>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-// Category Selection
-function selectCategory(category, element) {
-    // Remove selected class from all category options
-    document.querySelectorAll('.category-option').forEach(option => {
-        option.classList.remove('selected');
-    });
-    
-    // Add selected class to clicked option
-    element.classList.add('selected');
-    
-    // Set hidden input value
-    document.getElementById('category').value = category;
-}
-
-// Condition Selection
-function selectCondition(condition, element) {
-    // Remove selected class from all condition options
-    document.querySelectorAll('.condition-option').forEach(option => {
-        option.classList.remove('selected');
-    });
-    
-    // Add selected class to clicked option
-    element.classList.add('selected');
-    
-    // Set hidden input value
-    document.getElementById('condition').value = condition;
-}
-
-// Delivery Options Toggle
-document.getElementById('delivery_available').addEventListener('change', function() {
-    const deliveryOptions = document.getElementById('delivery_options');
-    if (this.checked) {
-        deliveryOptions.style.display = 'block';
-    } else {
-        deliveryOptions.style.display = 'none';
-    }
-});
-
-// Form Validation
-document.getElementById('addItemForm').addEventListener('submit', function(e) {
-    const category = document.getElementById('category').value;
-    const condition = document.getElementById('condition').value;
-    
-    if (!category) {
-        e.preventDefault();
-        alert('Please select a category for your item.');
-        return false;
-    }
-    
-    if (!condition) {
-        e.preventDefault();
-        alert('Please select the condition of your item.');
-        return false;
-    }
-    
-    // Show loading state
-    const submitBtn = document.querySelector('.btn-add-item');
-    const originalText = submitBtn.innerHTML;
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Adding Item...';
-    submitBtn.disabled = true;
-    
-    // Re-enable button after 3 seconds (in case of error)
-    setTimeout(() => {
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-    }, 3000);
-});
-
-// Auto-resize textarea
-document.getElementById('description').addEventListener('input', function() {
-    this.style.height = 'auto';
-    this.style.height = this.scrollHeight + 'px';
-});
-
-// Add smooth animations
-document.addEventListener('DOMContentLoaded', function() {
-    // Animate form sections
-    const sections = document.querySelectorAll('.form-section');
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-            }
-        });
-    });
-
-    sections.forEach(section => {
-        section.style.opacity = '0';
-        section.style.transform = 'translateY(20px)';
-        section.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-        observer.observe(section);
-    });
-});
-</script>
 {% endblock %}

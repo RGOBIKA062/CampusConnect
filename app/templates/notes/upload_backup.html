@@ -1,0 +1,561 @@
+{% extends "base.html" %}
+{% block title %}📤 Upload Notes - CampusConnect{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    .upload-container {
+        max-width: 800px;
+        margin: 50px auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .upload-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+
+    .upload-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .upload-form {
+        padding: 40px;
+    }
+
+    .form-section {
+        margin-bottom: 30px;
+        padding: 25px;
+        background: #f8fafc;
+        border-radius: 15px;
+        border-left: 4px solid #667eea;
+    }
+
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #374151;
+        font-size: 0.9rem;
+    }
+
+    .required {
+        color: #ef4444;
+    }
+
+    .form-control {
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+
+    .file-upload {
+        border: 3px dashed #d1d5db;
+        border-radius: 15px;
+        padding: 40px 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        background: #fafbfc;
+    }
+
+    .file-upload:hover {
+        border-color: #667eea;
+        background: #f0f4ff;
+    }
+
+    .file-upload.dragover {
+        border-color: #667eea;
+        background: #e0e7ff;
+    }
+
+    .file-icon {
+        font-size: 3rem;
+        color: #6b7280;
+        margin-bottom: 15px;
+    }
+
+    .file-text {
+        color: #6b7280;
+        margin-bottom: 10px;
+    }
+
+    .file-info {
+        font-size: 0.85rem;
+        color: #9ca3af;
+    }
+
+    .lab-section {
+        background: #fff7ed;
+        border-left-color: #f59e0b;
+        display: none;
+    }
+
+    .lab-section.show {
+        display: block;
+    }
+
+    .toggle-section {
+        background: #ecfdf5;
+        border: 2px solid #d1fae5;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+
+    .form-check {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-check-input {
+        transform: scale(1.2);
+    }
+
+    .form-check-label {
+        font-weight: 500;
+        color: #059669;
+        margin: 0;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 15px 40px;
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-cancel {
+        background: #6b7280;
+        border: none;
+        border-radius: 12px;
+        padding: 15px 40px;
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+        transition: all 0.3s ease;
+        margin-right: 15px;
+    }
+
+    .btn-cancel:hover {
+        background: #4b5563;
+        text-decoration: none;
+        color: white;
+    }
+
+    .form-text {
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin-top: 5px;
+    }
+
+    .selected-file {
+        background: #ecfdf5;
+        border: 2px solid #10b981;
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 15px;
+        display: none;
+    }
+
+    .selected-file.show {
+        display: block;
+    }
+
+    .file-details {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .file-details i {
+        font-size: 2rem;
+        color: #ef4444;
+    }
+
+    .file-name {
+        font-weight: 600;
+        color: #065f46;
+    }
+
+    .file-size {
+        color: #6b7280;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+        .upload-container {
+            margin: 20px;
+        }
+        
+        .upload-form {
+            padding: 20px;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="upload-container">
+    <div class="upload-header">
+        <h1><i class="fas fa-upload me-3"></i>Upload Study Notes</h1>
+        <p class="mb-0 opacity-90">Share your knowledge with fellow students</p>
+    </div>
+    
+    <div class="upload-form">
+        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+            {{ form.hidden_tag() }}
+            
+            <!-- Basic Information -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-info-circle"></i>
+                    Basic Information
+                </h3>
+                
+                <div class="form-group">
+                    {{ form.title.label(class="form-label") }} <span class="required">*</span>
+                    {{ form.title(class="form-control") }}
+                    {% if form.title.errors %}
+                        <div class="text-danger form-text">{{ form.title.errors[0] }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.description.label(class="form-label") }}
+                    {{ form.description(class="form-control") }}
+                    {% if form.description.errors %}
+                        <div class="text-danger form-text">{{ form.description.errors[0] }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Subject Information -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-book"></i>
+                    Subject Information
+                </h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        {{ form.subject_code.label(class="form-label") }} <span class="required">*</span>
+                        {{ form.subject_code(class="form-control") }}
+                        {% if form.subject_code.errors %}
+                            <div class="text-danger form-text">{{ form.subject_code.errors[0] }}</div>
+                        {% endif %}
+                        <div class="form-text">e.g., CS101, PHY201, MATH301</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.subject_name.label(class="form-label") }} <span class="required">*</span>
+                        {{ form.subject_name(class="form-control") }}
+                        {% if form.subject_name.errors %}
+                            <div class="text-danger form-text">{{ form.subject_name.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        {{ form.semester.label(class="form-label") }}
+                        {{ form.semester(class="form-control") }}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.academic_year.label(class="form-label") }}
+                        {{ form.academic_year(class="form-control") }}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    {{ form.professor.label(class="form-label") }}
+                    {{ form.professor(class="form-control") }}
+                </div>
+            </div>
+
+            <!-- Content Organization -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-sitemap"></i>
+                    Content Organization
+                </h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        {{ form.unit_number.label(class="form-label") }}
+                        {{ form.unit_number(class="form-control") }}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.unit_name.label(class="form-label") }}
+                        {{ form.unit_name(class="form-control") }}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        {{ form.chapter.label(class="form-label") }}
+                        {{ form.chapter(class="form-control") }}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.topic.label(class="form-label") }}
+                        {{ form.topic(class="form-control") }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lab Information -->
+            <div class="toggle-section">
+                <div class="form-check">
+                    {{ form.is_lab_note(class="form-check-input", id="labToggle") }}
+                    {{ form.is_lab_note.label(class="form-check-label", for="labToggle") }}
+                </div>
+            </div>
+            
+            <div class="form-section lab-section" id="labSection">
+                <h3 class="section-title">
+                    <i class="fas fa-flask"></i>
+                    Lab Information
+                </h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        {{ form.experiment_number.label(class="form-label") }}
+                        {{ form.experiment_number(class="form-control") }}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.lab_session_date.label(class="form-label") }}
+                        {{ form.lab_session_date(class="form-control") }}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    {{ form.experiment_title.label(class="form-label") }}
+                    {{ form.experiment_title(class="form-control") }}
+                </div>
+            </div>
+
+            <!-- Classification -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-tags"></i>
+                    Classification
+                </h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        {{ form.note_type.label(class="form-label") }}
+                        {{ form.note_type(class="form-control") }}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.difficulty_level.label(class="form-label") }}
+                        {{ form.difficulty_level(class="form-control") }}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        {{ form.note_quality.label(class="form-label") }}
+                        {{ form.note_quality(class="form-control") }}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    {{ form.tags.label(class="form-label") }}
+                    {{ form.tags(class="form-control") }}
+                    <div class="form-text">Enter tags separated by commas (e.g., algorithms, sorting, data structures)</div>
+                </div>
+            </div>
+
+            <!-- File Upload -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-file-pdf"></i>
+                    PDF Upload
+                </h3>
+                
+                <div class="file-upload" onclick="document.getElementById('file').click()">
+                    <div class="file-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="file-text">
+                        <strong>Click to upload</strong> or drag and drop your PDF file here
+                    </div>
+                    <div class="file-info">
+                        Maximum file size: 50MB • Only PDF files allowed
+                    </div>
+                </div>
+                
+                {{ form.file(style="display: none;", id="file") }}
+                {% if form.file.errors %}
+                    <div class="text-danger form-text mt-2">{{ form.file.errors[0] }}</div>
+                {% endif %}
+                
+                <div class="selected-file" id="selectedFile">
+                    <div class="file-details">
+                        <i class="fas fa-file-pdf"></i>
+                        <div>
+                            <div class="file-name" id="fileName"></div>
+                            <div class="file-size" id="fileSize"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Access Control -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-shield-alt"></i>
+                    Sharing Settings
+                </h3>
+                
+                <div class="form-row">
+                    <div class="form-check">
+                        {{ form.is_public(class="form-check-input") }}
+                        {{ form.is_public.label(class="form-check-label") }}
+                    </div>
+                    
+                    <div class="form-check">
+                        {{ form.allows_downloads(class="form-check-input") }}
+                        {{ form.allows_downloads.label(class="form-check-label") }}
+                    </div>
+                </div>
+                
+                <div class="form-check">
+                    {{ form.allows_annotations(class="form-check-input") }}
+                    {{ form.allows_annotations.label(class="form-check-label") }}
+                </div>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="text-center">
+                <a href="{{ url_for('notes.index') }}" class="btn-cancel">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </a>
+                {{ form.submit(class="btn-submit") }}
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Lab section toggle
+document.getElementById('labToggle').addEventListener('change', function() {
+    const labSection = document.getElementById('labSection');
+    if (this.checked) {
+        labSection.classList.add('show');
+    } else {
+        labSection.classList.remove('show');
+    }
+});
+
+// File upload handling
+const fileInput = document.getElementById('file');
+const fileUpload = document.querySelector('.file-upload');
+const selectedFile = document.getElementById('selectedFile');
+
+fileInput.addEventListener('change', function() {
+    if (this.files && this.files[0]) {
+        const file = this.files[0];
+        document.getElementById('fileName').textContent = file.name;
+        document.getElementById('fileSize').textContent = formatFileSize(file.size);
+        selectedFile.classList.add('show');
+        fileUpload.style.display = 'none';
+    }
+});
+
+// Drag and drop
+fileUpload.addEventListener('dragover', function(e) {
+    e.preventDefault();
+    this.classList.add('dragover');
+});
+
+fileUpload.addEventListener('dragleave', function(e) {
+    e.preventDefault();
+    this.classList.remove('dragover');
+});
+
+fileUpload.addEventListener('drop', function(e) {
+    e.preventDefault();
+    this.classList.remove('dragover');
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        fileInput.files = files;
+        fileInput.dispatchEvent(new Event('change'));
+    }
+});
+
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+</script>
+
+{% endblock %}

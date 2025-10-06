@@ -1,0 +1,878 @@
+{% extends "base.html" %}
+{% block title %}Add Item - Borrow & Share Hub{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        --glass-bg: rgba(255, 255, 255, 0.1);
+        --glass-border: rgba(255, 255, 255, 0.2);
+        --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.1);
+        --shadow-glow: 0 0 30px rgba(102, 126, 234, 0.4);
+        --transition-smooth: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        --border-radius: 20px;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    /* Animated Background Elements */
+    .geometric-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        opacity: 0.1;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="50,5 95,25 95,75 50,95 5,75 5,25" fill="%23667eea" opacity="0.1"/></svg>') repeat;
+        animation: float 20s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(5deg); }
+    }
+
+    /* Hero Section */
+    .hero-section {
+        background: var(--primary-gradient);
+        position: relative;
+        padding: 80px 0 60px;
+        margin-bottom: 60px;
+        overflow: hidden;
+        clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                    radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+        animation: shimmer 6s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+        0%, 100% { opacity: 0.5; }
+        50% { opacity: 1; }
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 3;
+        text-align: center;
+        color: white;
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 900;
+        margin-bottom: 20px;
+        text-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        animation: slideInDown 1.2s ease-out;
+        letter-spacing: -1px;
+    }
+
+    .hero-subtitle {
+        font-size: 1.3rem;
+        margin-bottom: 30px;
+        opacity: 0.95;
+        font-weight: 300;
+        animation: slideInUp 1.2s ease-out 0.3s both;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    @keyframes slideInDown {
+        from { opacity: 0; transform: translateY(-80px) scale(0.8); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(80px) scale(0.8); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Form Container */
+    .form-container {
+        max-width: 800px;
+        margin: 0 auto;
+        position: relative;
+        animation: zoomIn 1.2s ease-out 0.6s both;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-soft);
+        border: 1px solid rgba(102, 126, 234, 0.1);
+        overflow: hidden;
+        position: relative;
+    }
+
+    .form-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: var(--primary-gradient);
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        padding: 40px;
+        text-align: center;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .form-header h2 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 15px;
+    }
+
+    .form-header p {
+        color: #64748b;
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+    .form-body {
+        padding: 50px;
+    }
+
+    /* Form Groups */
+    .form-group {
+        margin-bottom: 35px;
+        position: relative;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 12px;
+        display: block;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 18px 25px;
+        border: 2px solid #e2e8f0;
+        border-radius: 15px;
+        background: white;
+        font-size: 1.1rem;
+        transition: var(--transition-smooth);
+        outline: none;
+        font-family: inherit;
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .form-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667eea' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 20px center;
+        background-size: 20px;
+        padding-right: 55px;
+        cursor: pointer;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+        line-height: 1.6;
+    }
+
+    /* File Upload */
+    .file-upload-wrapper {
+        position: relative;
+        overflow: hidden;
+        border: 2px dashed #cbd5e1;
+        border-radius: 15px;
+        padding: 40px;
+        text-align: center;
+        transition: var(--transition-smooth);
+        cursor: pointer;
+        background: #f8fafc;
+    }
+
+    .file-upload-wrapper:hover {
+        border-color: #667eea;
+        background: #f1f5f9;
+        transform: translateY(-2px);
+    }
+
+    .file-upload-wrapper.dragover {
+        border-color: #667eea;
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+    }
+
+    .file-upload-input {
+        position: absolute;
+        left: -9999px;
+        opacity: 0;
+    }
+
+    .file-upload-content {
+        pointer-events: none;
+    }
+
+    .file-upload-icon {
+        font-size: 3rem;
+        color: #667eea;
+        margin-bottom: 20px;
+    }
+
+    .file-upload-text {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 10px;
+    }
+
+    .file-upload-hint {
+        color: #94a3b8;
+        font-size: 0.9rem;
+    }
+
+    /* Submit Button */
+    .submit-container {
+        text-align: center;
+        padding-top: 30px;
+        border-top: 1px solid #e2e8f0;
+        margin-top: 40px;
+    }
+
+    .btn-submit {
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        padding: 20px 60px;
+        border-radius: 50px;
+        font-size: 1.3rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        box-shadow: var(--shadow-soft);
+        position: relative;
+        overflow: hidden;
+        min-width: 200px;
+    }
+
+    .btn-submit::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .btn-submit:hover::before {
+        left: 100%;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .btn-submit:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-cancel {
+        background: transparent;
+        color: #64748b;
+        border: 2px solid #e2e8f0;
+        padding: 18px 40px;
+        border-radius: 25px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        text-decoration: none;
+        display: inline-block;
+        margin-right: 20px;
+    }
+
+    .btn-cancel:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        color: #475569;
+        text-decoration: none;
+        transform: translateY(-2px);
+    }
+
+    /* Flash Messages */
+    .alert {
+        border-radius: 15px;
+        padding: 20px 25px;
+        margin-bottom: 30px;
+        border: none;
+        font-weight: 500;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .alert-success {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        color: #065f46;
+        border-left: 5px solid #10b981;
+    }
+
+    .alert-danger {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        color: #991b1b;
+        border-left: 5px solid #ef4444;
+    }
+
+    .alert-warning {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        color: #92400e;
+        border-left: 5px solid #f59e0b;
+    }
+
+    /* Required Field Indicator */
+    .required {
+        color: #ef4444;
+        margin-left: 4px;
+    }
+
+    /* Form Validation */
+    .form-control.is-invalid {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+    }
+
+    .form-control.is-valid {
+        border-color: #10b981;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+
+    .invalid-feedback {
+        color: #ef4444;
+        font-size: 0.9rem;
+        margin-top: 8px;
+        display: block;
+    }
+
+    .valid-feedback {
+        color: #10b981;
+        font-size: 0.9rem;
+        margin-top: 8px;
+        display: block;
+    }
+
+    /* Progress Indicator */
+    .form-progress {
+        background: #f1f5f9;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 30px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 10px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: var(--primary-gradient);
+        width: 0%;
+        transition: width 0.3s ease;
+        border-radius: 4px;
+    }
+
+    .progress-text {
+        font-size: 0.9rem;
+        color: #64748b;
+        text-align: center;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        .hero-subtitle {
+            font-size: 1.1rem;
+            padding: 0 20px;
+        }
+        .form-container {
+            margin: 0 20px;
+        }
+        .form-body {
+            padding: 30px 25px;
+        }
+        .form-header {
+            padding: 30px 25px;
+        }
+        .btn-submit {
+            width: 100%;
+            margin-top: 15px;
+        }
+        .btn-cancel {
+            width: 100%;
+            margin-right: 0;
+            margin-bottom: 15px;
+        }
+    }
+
+    @keyframes zoomIn {
+        from { opacity: 0; transform: scale(0.7) translateY(50px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Loading Spinner */
+    .loading-spinner {
+        display: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid transparent;
+        border-top: 2px solid white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-left: 10px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .btn-submit.loading .loading-spinner {
+        display: inline-block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Geometric Background -->
+<div class="geometric-bg"></div>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <i class="fas fa-plus-circle me-3"></i>
+                Add New Item
+            </h1>
+            <p class="hero-subtitle">
+                Share your items with the community and help others while building connections
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Main Content -->
+<div class="container">
+    <div class="form-container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
+                        <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' if category == 'success' else 'info-circle' }} me-2"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="form-card">
+            <div class="form-header">
+                <h2>Share Your Item</h2>
+                <p>Fill in the details below to list your item for borrowing</p>
+            </div>
+
+            <div class="form-body">
+                <!-- Form Progress -->
+                <div class="form-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">Complete the form to list your item</div>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" id="addItemForm" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <!-- Item Title -->
+                    <div class="form-group">
+                        <label for="{{ form.title.id }}" class="form-label">
+                            <i class="fas fa-tag me-2"></i>
+                            Item Title<span class="required">*</span>
+                        </label>
+                        {{ form.title(class="form-control", placeholder="Enter a clear, descriptive title") }}
+                        {% if form.title.errors %}
+                            {% for error in form.title.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label for="{{ form.description.id }}" class="form-label">
+                            <i class="fas fa-align-left me-2"></i>
+                            Description<span class="required">*</span>
+                        </label>
+                        {{ form.description(class="form-control", placeholder="Describe your item in detail - condition, specifications, any special instructions...") }}
+                        {% if form.description.errors %}
+                            {% for error in form.description.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Category -->
+                    <div class="form-group">
+                        <label for="{{ form.category.id }}" class="form-label">
+                            <i class="fas fa-list me-2"></i>
+                            Category<span class="required">*</span>
+                        </label>
+                        {{ form.category(class="form-control form-select") }}
+                        {% if form.category.errors %}
+                            {% for error in form.category.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Condition -->
+                    <div class="form-group">
+                        <label for="{{ form.condition.id }}" class="form-label">
+                            <i class="fas fa-star me-2"></i>
+                            Condition<span class="required">*</span>
+                        </label>
+                        {{ form.condition(class="form-control form-select") }}
+                        {% if form.condition.errors %}
+                            {% for error in form.condition.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Rental Price -->
+                    <div class="form-group">
+                        <label for="{{ form.rental_price.id }}" class="form-label">
+                            <i class="fas fa-rupee-sign me-2"></i>
+                            Rental Price (per day)
+                        </label>
+                        {{ form.rental_price(class="form-control", placeholder="Enter daily rental price (optional)") }}
+                        {% if form.rental_price.errors %}
+                            {% for error in form.rental_price.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Availability -->
+                    <div class="form-group">
+                        <label for="{{ form.availability.id }}" class="form-label">
+                            <i class="fas fa-calendar-check me-2"></i>
+                            Availability<span class="required">*</span>
+                        </label>
+                        {{ form.availability(class="form-control form-select") }}
+                        {% if form.availability.errors %}
+                            {% for error in form.availability.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Contact Info -->
+                    <div class="form-group">
+                        <label for="{{ form.contact_info.id }}" class="form-label">
+                            <i class="fas fa-phone me-2"></i>
+                            Contact Information
+                        </label>
+                        {{ form.contact_info(class="form-control", placeholder="Phone number, email, or preferred contact method") }}
+                        {% if form.contact_info.errors %}
+                            {% for error in form.contact_info.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-camera me-2"></i>
+                            Item Photo
+                        </label>
+                        <div class="file-upload-wrapper" id="fileUploadWrapper">
+                            {{ form.image(class="file-upload-input", id="fileInput") }}
+                            <div class="file-upload-content">
+                                <div class="file-upload-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <div class="file-upload-text">
+                                    Drop your image here or click to browse
+                                </div>
+                                <div class="file-upload-hint">
+                                    Supports: JPG, PNG, GIF (Max 5MB)
+                                </div>
+                            </div>
+                        </div>
+                        {% if form.image.errors %}
+                            {% for error in form.image.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Submit Section -->
+                    <div class="submit-container">
+                        <a href="{{ url_for('borrow_share.index') }}" class="btn-cancel">
+                            <i class="fas fa-times me-2"></i>
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn-submit" id="submitBtn">
+                            <i class="fas fa-plus me-2"></i>
+                            Add Item
+                            <span class="loading-spinner"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('addItemForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const fileInput = document.getElementById('fileInput');
+    const fileUploadWrapper = document.getElementById('fileUploadWrapper');
+
+    // Form validation and progress tracking
+    function updateProgress() {
+        const requiredFields = form.querySelectorAll('[required]');
+        const filledFields = Array.from(requiredFields).filter(field => {
+            return field.value.trim() !== '';
+        });
+        
+        const progress = (filledFields.length / requiredFields.length) * 100;
+        progressFill.style.width = progress + '%';
+        
+        if (progress === 0) {
+            progressText.textContent = 'Complete the form to list your item';
+        } else if (progress < 50) {
+            progressText.textContent = 'Getting started... Keep going!';
+        } else if (progress < 100) {
+            progressText.textContent = 'Almost there! Just a few more fields.';
+        } else {
+            progressText.textContent = 'Ready to submit! Your item looks great.';
+        }
+    }
+
+    // Real-time validation
+    function validateField(field) {
+        const isValid = field.checkValidity() && field.value.trim() !== '';
+        
+        if (field.hasAttribute('required') && field.value.trim() === '') {
+            field.classList.remove('is-valid');
+            field.classList.add('is-invalid');
+        } else if (isValid) {
+            field.classList.remove('is-invalid');
+            field.classList.add('is-valid');
+        } else {
+            field.classList.remove('is-valid');
+            field.classList.add('is-invalid');
+        }
+        
+        updateProgress();
+    }
+
+    // Add event listeners to form fields
+    const formFields = form.querySelectorAll('input, select, textarea');
+    formFields.forEach(field => {
+        field.addEventListener('input', () => validateField(field));
+        field.addEventListener('blur', () => validateField(field));
+        field.addEventListener('change', () => validateField(field));
+    });
+
+    // File upload handling
+    fileUploadWrapper.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    fileUploadWrapper.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        fileUploadWrapper.classList.add('dragover');
+    });
+
+    fileUploadWrapper.addEventListener('dragleave', () => {
+        fileUploadWrapper.classList.remove('dragover');
+    });
+
+    fileUploadWrapper.addEventListener('drop', (e) => {
+        e.preventDefault();
+        fileUploadWrapper.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            handleFileSelect();
+        }
+    });
+
+    fileInput.addEventListener('change', handleFileSelect);
+
+    function handleFileSelect() {
+        const file = fileInput.files[0];
+        if (file) {
+            const fileUploadContent = fileUploadWrapper.querySelector('.file-upload-content');
+            fileUploadContent.innerHTML = `
+                <div class="file-upload-icon" style="color: #10b981;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="file-upload-text" style="color: #10b981;">
+                    ${file.name}
+                </div>
+                <div class="file-upload-hint">
+                    Click to change or drag another file
+                </div>
+            `;
+            
+            // Validate file size and type
+            const maxSize = 5 * 1024 * 1024; // 5MB
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+            
+            if (file.size > maxSize) {
+                showMessage('File size must be less than 5MB', 'error');
+                fileInput.value = '';
+                resetFileUpload();
+            } else if (!allowedTypes.includes(file.type)) {
+                showMessage('Please select a valid image file (JPG, PNG, GIF)', 'error');
+                fileInput.value = '';
+                resetFileUpload();
+            }
+        }
+    }
+
+    function resetFileUpload() {
+        const fileUploadContent = fileUploadWrapper.querySelector('.file-upload-content');
+        fileUploadContent.innerHTML = `
+            <div class="file-upload-icon">
+                <i class="fas fa-cloud-upload-alt"></i>
+            </div>
+            <div class="file-upload-text">
+                Drop your image here or click to browse
+            </div>
+            <div class="file-upload-hint">
+                Supports: JPG, PNG, GIF (Max 5MB)
+            </div>
+        `;
+    }
+
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        // Validate all required fields
+        const requiredFields = form.querySelectorAll('[required]');
+        let isValid = true;
+        
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                validateField(field);
+                isValid = false;
+            }
+        });
+        
+        if (!isValid) {
+            e.preventDefault();
+            showMessage('Please fill in all required fields', 'error');
+            return;
+        }
+        
+        // Show loading state
+        submitBtn.classList.add('loading');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Adding Item...<span class="loading-spinner"></span>';
+    });
+
+    // Enhanced interactions
+    formFields.forEach(field => {
+        field.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'translateY(-2px)';
+        });
+        
+        field.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'translateY(0)';
+        });
+    });
+
+    // Initialize progress
+    updateProgress();
+
+    // Utility function to show messages
+    function showMessage(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type}`;
+        alertDiv.innerHTML = `
+            <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'check-circle'} me-2"></i>
+            ${message}
+        `;
+        
+        const formContainer = document.querySelector('.form-container');
+        formContainer.insertBefore(alertDiv, formContainer.firstChild);
+        
+        // Auto-remove after 5 seconds
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 5000);
+    }
+
+    // Auto-resize textarea
+    const textarea = form.querySelector('textarea');
+    if (textarea) {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,1426 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.title }} - Borrow & Share - CampusConnect{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Professional Item Details Styling */
+.item-hero {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 2rem 0;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.item-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="1" fill="white" opacity="0.1"/><circle cx="80" cy="80" r="1" fill="white" opacity="0.1"/></svg>');
+}
+
+.item-details-card {
+    background: white;
+    border-radius: 25px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+.image-gallery {
+    position: relative;
+    background: #f8fafc;
+}
+
+.main-image {
+    width: 100%;
+    height: 500px;
+    object-fit: cover;
+    cursor: zoom-in;
+}
+
+.image-thumbnails {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem;
+    overflow-x: auto;
+    background: rgba(248, 250, 252, 0.8);
+}
+
+.thumbnail {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    flex-shrink: 0;
+}
+
+.thumbnail:hover,
+.thumbnail.active {
+    border-color: #10b981;
+    transform: scale(1.05);
+}
+
+.item-status-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.status-available {
+    background: rgba(16, 185, 129, 0.9);
+    color: white;
+}
+
+.status-borrowed {
+    background: rgba(245, 158, 11, 0.9);
+    color: white;
+}
+
+.status-unavailable {
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+}
+
+.item-info {
+    padding: 2.5rem;
+}
+
+.item-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 1rem;
+}
+
+.item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: #f3f4f6;
+    border-radius: 15px;
+    font-size: 0.9rem;
+    color: #6b7280;
+}
+
+.rating-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: #fef9e7;
+    border-radius: 15px;
+    border: 1px solid #fbbf24;
+}
+
+.rating-stars {
+    color: #fbbf24;
+    font-size: 1.5rem;
+}
+
+.rating-text {
+    color: #92400e;
+    font-weight: 600;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.btn-primary-custom {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: none;
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: 15px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+    color: white;
+}
+
+.btn-secondary-custom {
+    background: white;
+    border: 2px solid #e5e7eb;
+    color: #6b7280;
+    padding: 1rem 2rem;
+    border-radius: 15px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary-custom:hover {
+    border-color: #10b981;
+    color: #10b981;
+    transform: translateY(-2px);
+}
+
+.details-tabs {
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 2rem;
+}
+
+.tab-nav {
+    display: flex;
+    gap: 0;
+    margin-bottom: 0;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 1rem 2rem;
+    color: #6b7280;
+    font-weight: 600;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.tab-btn.active {
+    color: #10b981;
+    border-bottom-color: #10b981;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.specs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.spec-item {
+    background: #f8fafc;
+    padding: 1rem;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+}
+
+.spec-label {
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+}
+
+.spec-value {
+    color: #6b7280;
+    font-size: 1rem;
+}
+
+.owner-card {
+    background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+    border-radius: 20px;
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.owner-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    background: #10b981;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.owner-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 0.5rem;
+}
+
+.owner-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1rem;
+}
+
+.owner-stat {
+    text-align: center;
+}
+
+.owner-stat-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #10b981;
+}
+
+.owner-stat-label {
+    font-size: 0.8rem;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.reviews-section {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.review-item {
+    padding: 1.5rem;
+    border-bottom: 1px solid #f3f4f6;
+    margin-bottom: 1.5rem;
+}
+
+.review-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.review-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.reviewer-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.reviewer-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.review-stars {
+    color: #fbbf24;
+}
+
+.review-text {
+    color: #6b7280;
+    line-height: 1.6;
+}
+
+.borrow-form-card {
+    background: #fef7ff;
+    border: 2px solid #e879f9;
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.form-control {
+    border-radius: 12px;
+    border: 2px solid #e5e7eb;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: #10b981;
+    box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.25);
+    outline: none;
+}
+
+.similar-items {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.similar-item-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: inherit;
+}
+
+.similar-item-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    border-color: #10b981;
+    text-decoration: none;
+    color: inherit;
+}
+
+.similar-item-image {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.similar-item-info {
+    padding: 1rem;
+}
+
+.similar-item-title {
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.similar-item-price {
+    color: #10b981;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.message-thread {
+    background: #f8fafc;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.message-item {
+    display: flex;
+    margin-bottom: 1rem;
+    align-items: flex-start;
+}
+
+.message-item.own {
+    flex-direction: row-reverse;
+}
+
+.message-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin: 0 0.75rem;
+}
+
+.message-bubble {
+    background: white;
+    padding: 0.75rem 1rem;
+    border-radius: 15px;
+    max-width: 70%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.message-item.own .message-bubble {
+    background: #10b981;
+    color: white;
+}
+
+.message-time {
+    font-size: 0.75rem;
+    color: #9ca3af;
+    margin-top: 0.25rem;
+}
+
+.message-form {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-end;
+}
+
+.message-input {
+    flex: 1;
+    border-radius: 25px;
+    border: 2px solid #e5e7eb;
+    padding: 0.75rem 1rem;
+    resize: none;
+    max-height: 120px;
+}
+
+.message-send-btn {
+    background: #10b981;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.message-send-btn:hover {
+    background: #059669;
+    transform: scale(1.05);
+}
+
+.floating-contact {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 1000;
+}
+
+.contact-toggle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.contact-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 12px 35px rgba(16, 185, 129, 0.6);
+}
+
+.contact-panel {
+    position: absolute;
+    bottom: 80px;
+    right: 0;
+    width: 350px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    transform: scale(0) translateY(20px);
+    transform-origin: bottom right;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    opacity: 0;
+}
+
+.contact-panel.active {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+.contact-header {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 20px 20px 0 0;
+    font-weight: 600;
+}
+
+.breadcrumb-custom {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.breadcrumb-custom a {
+    color: #6b7280;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.breadcrumb-custom a:hover {
+    color: #10b981;
+}
+
+.zoom-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 9999;
+    cursor: zoom-out;
+}
+
+.zoom-image {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain;
+}
+
+@media (max-width: 768px) {
+    .item-title {
+        font-size: 2rem;
+    }
+    
+    .main-image {
+        height: 300px;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .btn-primary-custom,
+    .btn-secondary-custom {
+        width: 100%;
+        text-align: center;
+    }
+    
+    .tab-nav {
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+    
+    .contact-panel {
+        width: calc(100vw - 2rem);
+        right: 1rem;
+    }
+    
+    .floating-contact {
+        bottom: 1rem;
+        right: 1rem;
+    }
+    
+    .owner-stats {
+        gap: 1rem;
+    }
+    
+    .specs-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div class="container">
+    <nav class="breadcrumb-custom">
+        <a href="{{ url_for('main.index') }}">🏠 Home</a> / 
+        <a href="{{ url_for('borrow_share.index') }}">Borrow & Share</a> / 
+        <span>{{ item.title }}</span>
+    </nav>
+</div>
+
+<!-- Item Hero Section -->
+<div class="item-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-6 fw-bold mb-2">{{ item.title }}</h1>
+                <p class="lead mb-0">{{ item.category }} • {{ item.get_condition_display() }}</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <div class="d-flex gap-2 justify-content-lg-end mt-3 mt-lg-0">
+                    <button class="btn btn-outline-light" onclick="shareItem()">
+                        <i class="fas fa-share"></i> Share
+                    </button>
+                    <button class="btn btn-outline-light" onclick="addToWishlist()">
+                        <i class="fas fa-heart"></i> Wishlist
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row">
+        <!-- Left Column: Images and Details -->
+        <div class="col-lg-8">
+            <!-- Image Gallery -->
+            <div class="item-details-card">
+                <div class="image-gallery">
+                    <div class="position-relative">
+                        {% if item.has_image %}
+                        <img src="{{ item.image_url }}" 
+                             class="main-image" 
+                             alt="{{ item.title }}"
+                             id="mainImage"
+                             onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/default-avatar.png') }}';"
+                             onclick="zoomImage(this.src)">
+                        {% else %}
+                        <img src="https://via.placeholder.com/800x500/10b981/ffffff?text=📦+{{ item.title[:20] }}" 
+                             class="main-image" 
+                             alt="{{ item.title }}"
+                             id="mainImage"
+                             onclick="zoomImage(this.src)">
+                        {% endif %}
+                        
+                        <div class="item-status-badge status-{% if item.is_available %}available{% else %}borrowed{% endif %}">
+                            {% if item.is_available %}
+                            ✅ Available
+                            {% else %}
+                            📝 Currently Borrowed
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if item.get_all_image_urls()|length > 1 %}
+                    <div class="image-thumbnails">
+                        {% for image_url in item.get_all_image_urls() %}
+                        <img src="{{ image_url }}" 
+                             class="thumbnail {% if loop.first %}active{% endif %}"
+                             alt="Image {{ loop.index }}"
+                             onclick="changeMainImage(this.src, this)">
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Detailed Information Tabs -->
+            <div class="item-details-card">
+                <div class="item-info">
+                    <div class="details-tabs">
+                        <div class="tab-nav">
+                            <button class="tab-btn active" onclick="showTab('description')">📝 Description</button>
+                            <button class="tab-btn" onclick="showTab('specifications')">⚙️ Specifications</button>
+                            <button class="tab-btn" onclick="showTab('reviews')">⭐ Reviews ({{ reviews|length }})</button>
+                            <button class="tab-btn" onclick="showTab('terms')">📋 Terms</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Description Tab -->
+                    <div class="tab-content active" id="description">
+                        <h4 class="fw-bold mb-3">Item Description</h4>
+                        <p class="text-muted mb-4" style="line-height: 1.8;">{{ item.description }}</p>
+                        
+                        {% if item.accessories_included %}
+                        <h5 class="fw-bold mb-3">📦 What's Included</h5>
+                        <div class="alert alert-info">
+                            {{ item.accessories_included }}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="item-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-tag"></i>
+                                <span>{{ item.category }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-star"></i>
+                                <span>{{ item.get_condition_display() }}</span>
+                            </div>
+                            {% if item.brand %}
+                            <div class="meta-item">
+                                <i class="fas fa-industry"></i>
+                                <span>{{ item.brand }}</span>
+                            </div>
+                            {% endif %}
+                            {% if item.model %}
+                            <div class="meta-item">
+                                <i class="fas fa-cube"></i>
+                                <span>{{ item.model }}</span>
+                            </div>
+                            {% endif %}
+                            <div class="meta-item">
+                                <i class="fas fa-clock"></i>
+                                <span>Max {{ item.max_borrow_days }} days</span>
+                            </div>
+                            {% if item.deposit_amount and item.deposit_amount > 0 %}
+                            <div class="meta-item">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>${{ item.deposit_amount }} deposit</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Specifications Tab -->
+                    <div class="tab-content" id="specifications">
+                        <h4 class="fw-bold mb-3">Technical Specifications</h4>
+                        {% if item.specifications %}
+                        <div class="specs-grid">
+                            {% for spec in item.get_specifications_dict().items() %}
+                            <div class="spec-item">
+                                <div class="spec-label">{{ spec[0] }}</div>
+                                <div class="spec-value">{{ spec[1] }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="alert alert-light">
+                            <i class="fas fa-info-circle"></i>
+                            No detailed specifications provided for this item.
+                        </div>
+                        {% endif %}
+                        
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <h5 class="fw-bold mb-3">📋 Item Details</h5>
+                                <div class="spec-item">
+                                    <div class="spec-label">Estimated Value</div>
+                                    <div class="spec-value">${{ item.estimated_value or 'Not specified' }}</div>
+                                </div>
+                                {% if item.original_price %}
+                                <div class="spec-item">
+                                    <div class="spec-label">Original Price</div>
+                                    <div class="spec-value">${{ item.original_price }}</div>
+                                </div>
+                                {% endif %}
+                                <div class="spec-item">
+                                    <div class="spec-label">Added</div>
+                                    <div class="spec-value">{{ item.date_posted.strftime('%B %d, %Y') }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="fw-bold mb-3">📍 Availability</h5>
+                                <div class="spec-item">
+                                    <div class="spec-label">Pickup Location</div>
+                                    <div class="spec-value">{{ item.pickup_location }}</div>
+                                </div>
+                                {% if item.is_delivery_available %}
+                                <div class="spec-item">
+                                    <div class="spec-label">Delivery Available</div>
+                                    <div class="spec-value">Yes, within {{ item.delivery_radius }}km</div>
+                                </div>
+                                {% if item.delivery_fee and item.delivery_fee > 0 %}
+                                <div class="spec-item">
+                                    <div class="spec-label">Delivery Fee</div>
+                                    <div class="spec-value">${{ item.delivery_fee }}</div>
+                                </div>
+                                {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Reviews Tab -->
+                    <div class="tab-content" id="reviews">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="fw-bold mb-0">Reviews & Ratings</h4>
+                            {% if current_user.is_authenticated and current_user != item.owner %}
+                            <button class="btn btn-outline-primary" onclick="showReviewForm()">
+                                <i class="fas fa-star"></i> Write Review
+                            </button>
+                            {% endif %}
+                        </div>
+                        
+                        {% if item.average_rating %}
+                        <div class="rating-section">
+                            <div class="rating-stars">
+                                {% for i in range(5) %}
+                                <i class="fas fa-star{% if i >= item.average_rating %} text-muted{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                            <div>
+                                <div class="rating-text">{{ "%.1f"|format(item.average_rating) }} out of 5</div>
+                                <small class="text-muted">Based on {{ reviews|length }} reviews</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Review Form (hidden by default) -->
+                        <div id="reviewForm" style="display: none;" class="mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Write a Review</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form method="POST" action="#">
+                                        <div class="form-group">
+                                            <label class="form-label">Rating</label>
+                                            <div class="rating-input">
+                                                {% for i in range(1, 6) %}
+                                                <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" required>
+                                                <label for="star{{ i }}" class="star-label">⭐</label>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Your Review</label>
+                                            <textarea name="comment" class="form-control" rows="4" placeholder="Share your experience with this item..." required></textarea>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <button type="submit" class="btn btn-primary">Submit Review</button>
+                                            <button type="button" class="btn btn-secondary" onclick="hideReviewForm()">Cancel</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Reviews List -->
+                        {% if reviews %}
+                        <div class="reviews-list">
+                            {% for review in reviews %}
+                            <div class="review-item">
+                                <div class="review-header">
+                                    <div class="reviewer-info">
+                                        <div class="reviewer-avatar">
+                                            {{ review.reviewer.first_name[0] }}{{ review.reviewer.last_name[0] if review.reviewer.last_name else '' }}
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">{{ review.reviewer.first_name }} {{ review.reviewer.last_name[0] if review.reviewer.last_name else '' }}.</div>
+                                            <small class="text-muted">{{ review.date_created.strftime('%B %d, %Y') }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="review-stars">
+                                        {% for i in range(5) %}
+                                        <i class="fas fa-star{% if i >= review.rating %} text-muted{% endif %}"></i>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="review-text">
+                                    {{ review.comment }}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="alert alert-light text-center">
+                            <i class="fas fa-comment-alt fa-3x text-muted mb-3"></i>
+                            <h5>No reviews yet</h5>
+                            <p class="text-muted">Be the first to review this item!</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Terms Tab -->
+                    <div class="tab-content" id="terms">
+                        <h4 class="fw-bold mb-3">Borrowing Terms & Conditions</h4>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="fw-bold mb-3">📋 Borrowing Rules</h5>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Maximum borrowing period: {{ item.max_borrow_days }} days</li>
+                                    {% if item.min_borrow_days > 1 %}
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Minimum borrowing period: {{ item.min_borrow_days }} days</li>
+                                    {% endif %}
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Return in same condition as borrowed</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Pickup location: {{ item.pickup_location }}</li>
+                                    {% if item.deposit_amount and item.deposit_amount > 0 %}
+                                    <li class="mb-2"><i class="fas fa-dollar-sign text-warning me-2"></i>Security deposit: ${{ item.deposit_amount }}</li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="fw-bold mb-3">⚠️ Important Notes</h5>
+                                <div class="alert alert-warning">
+                                    <ul class="mb-0">
+                                        <li>Borrower is responsible for any damage or loss</li>
+                                        <li>Late returns may incur additional fees</li>
+                                        <li>Contact owner before pickup</li>
+                                        <li>Report any issues immediately</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column: Owner Info and Actions -->
+        <div class="col-lg-4">
+            <!-- Owner Information -->
+            <div class="owner-card">
+                <div class="owner-avatar">
+                    {{ item.owner.first_name[0] }}{{ item.owner.last_name[0] if item.owner.last_name else '' }}
+                </div>
+                <div class="owner-name">{{ item.owner.first_name }} {{ item.owner.last_name or '' }}</div>
+                {% if item.owner.is_premium_user() %}
+                <div class="mb-2">
+                    <span class="badge bg-warning text-dark">⭐ Premium Member</span>
+                </div>
+                {% endif %}
+                <p class="text-muted mb-3">Active since {{ item.owner.date_joined.strftime('%B %Y') }}</p>
+                
+                <div class="owner-stats">
+                    <div class="owner-stat">
+                        <div class="owner-stat-number">{{ item.owner.get_items_shared_count() }}</div>
+                        <div class="owner-stat-label">Items Shared</div>
+                    </div>
+                    <div class="owner-stat">
+                        <div class="owner-stat-number">{{ item.owner.get_borrow_stats().successful_borrows }}</div>
+                        <div class="owner-stat-label">Successful Borrows</div>
+                    </div>
+                    <div class="owner-stat">
+                        <div class="owner-stat-number">{{ "%.1f"|format(item.owner.get_average_rating() or 0) }}</div>
+                        <div class="owner-stat-label">Rating</div>
+                    </div>
+                </div>
+                
+                {% if current_user.is_authenticated and current_user != item.owner %}
+                <div class="mt-3">
+                    <button class="btn btn-outline-primary w-100" onclick="toggleContactPanel()">
+                        <i class="fas fa-envelope"></i> Contact Owner
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Action Buttons -->
+            {% if current_user.is_authenticated %}
+                {% if current_user != item.owner %}
+                    {% if item.is_available %}
+                    <div class="borrow-form-card">
+                        <h5 class="fw-bold mb-3">📝 Request to Borrow</h5>
+                        <form method="POST" action="{{ url_for('borrow_share.borrow_item', item_id=item.id) }}">
+                            <div class="form-group">
+                                <label class="form-label">Borrow Duration</label>
+                                <select name="duration_days" class="form-control" required>
+                                    {% for days in range(1, item.max_borrow_days + 1) %}
+                                    <option value="{{ days }}">{{ days }} day{% if days > 1 %}s{% endif %}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Message to Owner</label>
+                                <textarea name="message" class="form-control" rows="3" 
+                                          placeholder="Hi! I'd like to borrow your {{ item.title }}. When would be a good time to pick it up?"
+                                          required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Preferred Pickup Date</label>
+                                <input type="date" name="pickup_date" class="form-control" 
+                                       min="{{ (moment().add(days=1)).strftime('%Y-%m-%d') }}" required>
+                            </div>
+                            <button type="submit" class="btn-primary-custom w-100">
+                                <i class="fas fa-paper-plane"></i> Send Borrow Request
+                            </button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <h5><i class="fas fa-clock"></i> Currently Unavailable</h5>
+                        <p class="mb-2">This item is currently being borrowed by someone else.</p>
+                        <button class="btn btn-outline-warning w-100" onclick="addToWishlist()">
+                            <i class="fas fa-bell"></i> Notify When Available
+                        </button>
+                    </div>
+                    {% endif %}
+                {% else %}
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-user"></i> Your Item</h5>
+                    <p class="mb-3">This is your item. You can manage it from your dashboard.</p>
+                    <div class="d-grid gap-2">
+                        <a href="#" class="btn btn-outline-primary">
+                            <i class="fas fa-edit"></i> Edit Item
+                        </a>
+                        <a href="#" class="btn btn-outline-info">
+                            <i class="fas fa-list"></i> Manage Requests
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            {% else %}
+            <div class="alert alert-primary">
+                <h5><i class="fas fa-sign-in-alt"></i> Login Required</h5>
+                <p class="mb-3">Please login to borrow this item or contact the owner.</p>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-primary w-100">
+                    <i class="fas fa-sign-in-alt"></i> Login to Continue
+                </a>
+            </div>
+            {% endif %}
+            
+            <!-- Similar Items -->
+            {% if similar_items %}
+            <div class="similar-items">
+                <h5 class="fw-bold mb-3">🔍 Similar Items</h5>
+                <div class="row g-3">
+                    {% for similar in similar_items %}
+                    <div class="col-12">
+                        <a href="{{ url_for('borrow_share.view_item', id=similar.id) }}" class="similar-item-card d-block">
+                            <div class="row g-0">
+                                <div class="col-4">
+                                    {% if similar.has_image %}
+                                    <img src="{{ similar.thumbnail_url }}" 
+                                         class="similar-item-image" 
+                                         alt="{{ similar.title }}"
+                                         onerror="this.onerror=null; this.src='https://via.placeholder.com/150x150/10b981/ffffff?text={{ similar.title[:3] }}';">
+                                    {% else %}
+                                    <img src="https://via.placeholder.com/150x150/10b981/ffffff?text={{ similar.title[:3] }}" 
+                                         class="similar-item-image" 
+                                         alt="{{ similar.title }}">
+                                    {% endif %}
+                                </div>
+                                <div class="col-8">
+                                    <div class="similar-item-info">
+                                        <div class="similar-item-title">{{ similar.title }}</div>
+                                        <div class="similar-item-price">{{ similar.category }}</div>
+                                        <small class="text-muted">
+                                            {% if similar.is_available %}✅ Available{% else %}📝 Borrowed{% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Floating Contact Panel -->
+{% if current_user.is_authenticated and current_user != item.owner %}
+<div class="floating-contact">
+    <button class="contact-toggle" onclick="toggleContactPanel()" id="contactToggle">
+        <i class="fas fa-comment"></i>
+    </button>
+    <div class="contact-panel" id="contactPanel">
+        <div class="contact-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <span>💬 Chat with {{ item.owner.first_name }}</span>
+                <button class="btn btn-sm btn-outline-light" onclick="toggleContactPanel()">×</button>
+            </div>
+        </div>
+        <div class="p-3">
+            <div class="message-thread" id="messageThread">
+                <!-- Messages will be loaded here -->
+                <div class="text-center text-muted">
+                    <i class="fas fa-comment-dots"></i>
+                    <p class="mb-0">Start a conversation about this item</p>
+                </div>
+            </div>
+            <div class="message-form">
+                <textarea class="message-input" 
+                          placeholder="Type your message..." 
+                          id="messageInput"
+                          rows="2"></textarea>
+                <button class="message-send-btn" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Image Zoom Overlay -->
+<div class="zoom-overlay" id="zoomOverlay" onclick="closeZoom()">
+    <img class="zoom-image" id="zoomImage" alt="Zoomed image">
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Professional Item Details JavaScript
+class ItemDetailsManager {
+    constructor() {
+        this.currentTab = 'description';
+        this.contactPanelOpen = false;
+        this.init();
+    }
+    
+    init() {
+        this.setupEventListeners();
+        this.loadMessages();
+    }
+    
+    setupEventListeners() {
+        // Message input auto-resize
+        const messageInput = document.getElementById('messageInput');
+        if (messageInput) {
+            messageInput.addEventListener('input', this.autoResizeTextarea);
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        }
+    }
+    
+    autoResizeTextarea(e) {
+        e.target.style.height = 'auto';
+        e.target.style.height = e.target.scrollHeight + 'px';
+    }
+    
+    loadMessages() {
+        // Load existing messages for this item
+        fetch(`/borrow_share/api/messages/{{ item.id }}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    this.renderMessages(data.messages);
+                }
+            })
+            .catch(error => console.error('Error loading messages:', error));
+    }
+    
+    renderMessages(messages) {
+        const thread = document.getElementById('messageThread');
+        if (!thread || !messages.length) return;
+        
+        thread.innerHTML = '';
+        messages.forEach(message => {
+            const messageDiv = this.createMessageElement(message);
+            thread.appendChild(messageDiv);
+        });
+        
+        thread.scrollTop = thread.scrollHeight;
+    }
+    
+    createMessageElement(message) {
+        const div = document.createElement('div');
+        div.className = `message-item ${message.is_current_user ? 'own' : ''}`;
+        
+        div.innerHTML = `
+            <div class="message-avatar">
+                ${message.sender_name[0]}
+            </div>
+            <div class="message-bubble">
+                <div class="message-text">${message.content}</div>
+                <div class="message-time">${this.formatTime(message.date_created)}</div>
+            </div>
+        `;
+        
+        return div;
+    }
+    
+    formatTime(timestamp) {
+        const date = new Date(timestamp);
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+}
+
+// Global Functions
+function showTab(tabName) {
+    // Hide all tab contents
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+    });
+    
+    // Remove active class from all tab buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Show selected tab content
+    document.getElementById(tabName).classList.add('active');
+    
+    // Add active class to clicked tab button
+    event.target.classList.add('active');
+}
+
+function changeMainImage(src, thumbnail) {
+    document.getElementById('mainImage').src = src;
+    
+    // Update thumbnail active state
+    document.querySelectorAll('.thumbnail').forEach(thumb => {
+        thumb.classList.remove('active');
+    });
+    thumbnail.classList.add('active');
+}
+
+function zoomImage(src) {
+    document.getElementById('zoomImage').src = src;
+    document.getElementById('zoomOverlay').style.display = 'block';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeZoom() {
+    document.getElementById('zoomOverlay').style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+function toggleContactPanel() {
+    const panel = document.getElementById('contactPanel');
+    const toggle = document.getElementById('contactToggle');
+    
+    if (panel.classList.contains('active')) {
+        panel.classList.remove('active');
+        toggle.innerHTML = '<i class="fas fa-comment"></i>';
+    } else {
+        panel.classList.add('active');
+        toggle.innerHTML = '<i class="fas fa-times"></i>';
+    }
+}
+
+function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    // Send message via API
+    fetch(`/borrow_share/api/messages`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrf_token]').value
+        },
+        body: JSON.stringify({
+            item_id: {{ item.id }},
+            content: message
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // Add message to thread
+            const thread = document.getElementById('messageThread');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message-item own';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">{{ current_user.first_name[0] }}</div>
+                <div class="message-bubble">
+                    <div class="message-text">${message}</div>
+                    <div class="message-time">Just now</div>
+                </div>
+            `;
+            thread.appendChild(messageDiv);
+            thread.scrollTop = thread.scrollHeight;
+        } else {
+            showNotification('Failed to send message', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error sending message:', error);
+        showNotification('Error sending message', 'error');
+    });
+}
+
+function addToWishlist() {
+    fetch(`/borrow_share/api/wishlist/{{ item.id }}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrf_token]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Added to wishlist!', 'success');
+        } else {
+            showNotification(data.message || 'Error adding to wishlist', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Error adding to wishlist', 'error');
+    });
+}
+
+function shareItem() {
+    const url = window.location.href;
+    const title = '{{ item.title }} - CampusConnect';
+    
+    if (navigator.share) {
+        navigator.share({
+            title: title,
+            text: 'Check out this item on CampusConnect',
+            url: url
+        });
+    } else {
+        navigator.clipboard.writeText(url).then(() => {
+            showNotification('Link copied to clipboard!', 'success');
+        });
+    }
+}
+
+function showReviewForm() {
+    document.getElementById('reviewForm').style.display = 'block';
+    document.getElementById('reviewForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+function hideReviewForm() {
+    document.getElementById('reviewForm').style.display = 'none';
+}
+
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} position-fixed`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; max-width: 300px;';
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+    new ItemDetailsManager();
+    
+    // Handle escape key for zoom overlay
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeZoom();
+        }
+    });
+});
+</script>
+{% endblock %}

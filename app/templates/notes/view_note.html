@@ -1,0 +1,493 @@
+{% extends "base.html" %}
+{% block title %}{{ note.title }} - Notes{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --glass-bg: rgba(255, 255, 255, 0.1);
+        --glass-border: rgba(255, 255, 255, 0.2);
+        --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.1);
+        --border-radius: 15px;
+        --transition-smooth: all 0.3s ease;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    .note-header {
+        background: var(--primary-gradient);
+        color: white;
+        padding: 60px 0 40px;
+        margin-top: 60px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .note-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="20" fill="%23ffffff" opacity="0.1"/></svg>') repeat;
+        animation: float 15s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .note-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-soft);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: var(--transition-smooth);
+        overflow: hidden;
+    }
+
+    .note-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .pdf-viewer {
+        background: #f8f9fa;
+        border-radius: var(--border-radius);
+        min-height: 600px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px dashed #dee2e6;
+    }
+
+    .rating-stars {
+        color: #ffc107;
+        margin: 0 5px;
+    }
+
+    .subject-badge {
+        background: var(--success-gradient);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 500;
+    }
+
+    .lab-badge {
+        background: var(--secondary-gradient);
+        color: white;
+        padding: 3px 10px;
+        border-radius: 15px;
+        font-size: 0.75em;
+        font-weight: 500;
+    }
+
+    .comment-card {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        border-left: 4px solid var(--primary-color, #667eea);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .related-note-card {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        transition: var(--transition-smooth);
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .related-note-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .action-btn {
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 25px;
+        font-weight: 500;
+        transition: var(--transition-smooth);
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+
+    .stats-card {
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        padding: 20px;
+        border-radius: var(--border-radius);
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .annotation-highlight {
+        background: rgba(255, 235, 59, 0.3);
+        padding: 2px 4px;
+        border-radius: 3px;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Note Header -->
+<div class="note-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}" class="text-white">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('notes.index') }}" class="text-white">Notes</a></li>
+                        <li class="breadcrumb-item active text-white-50">{{ note.title[:30] }}...</li>
+                    </ol>
+                </nav>
+                <h1 class="display-5 fw-bold mb-3">📚 {{ note.title }}</h1>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <span class="subject-badge">{{ note.subject_code }} - {{ note.subject_name }}</span>
+                    {% if note.is_lab_note %}
+                        <span class="lab-badge">🧪 Lab Note</span>
+                    {% endif %}
+                    {% if note.unit_number %}
+                        <span class="badge bg-light text-dark">Unit {{ note.unit_number }}</span>
+                    {% endif %}
+                    <div class="rating-stars">
+                        {% for i in range(1, 6) %}
+                            {% if i <= average_rating %}
+                                <i class="fas fa-star"></i>
+                            {% elif i - 0.5 <= average_rating %}
+                                <i class="fas fa-star-half-alt"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                        <span class="ms-2">({{ average_rating|round(1) }})</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Note Details Card -->
+            <div class="note-card mb-4">
+                <div class="card-body p-4">
+                    <!-- Note Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">📖 Course Information</h6>
+                            <p class="mb-1"><strong>Course:</strong> {{ note.course or 'Not specified' }}</p>
+                            <p class="mb-1"><strong>Semester:</strong> {{ note.semester or 'Not specified' }}</p>
+                            <p class="mb-1"><strong>Professor:</strong> {{ note.professor or 'Not specified' }}</p>
+                            {% if note.academic_year %}
+                                <p class="mb-1"><strong>Academic Year:</strong> {{ note.academic_year }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">📋 Note Details</h6>
+                            <p class="mb-1"><strong>Type:</strong> {{ note.note_type or 'General' }}</p>
+                            <p class="mb-1"><strong>Format:</strong> {{ note.file_format|upper or 'PDF' }}</p>
+                            {% if note.page_count %}
+                                <p class="mb-1"><strong>Pages:</strong> {{ note.page_count }}</p>
+                            {% endif %}
+                            {% if note.difficulty_level %}
+                                <p class="mb-1"><strong>Difficulty:</strong> {{ note.difficulty_level }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    {% if note.description %}
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">📝 Description</h6>
+                            <p class="text-muted">{{ note.description }}</p>
+                        </div>
+                    {% endif %}
+
+                    <!-- Lab-specific info -->
+                    {% if note.is_lab_note %}
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">🧪 Lab Information</h6>
+                            {% if note.experiment_number %}
+                                <p class="mb-1"><strong>Experiment #:</strong> {{ note.experiment_number }}</p>
+                            {% endif %}
+                            {% if note.experiment_title %}
+                                <p class="mb-1"><strong>Experiment:</strong> {{ note.experiment_title }}</p>
+                            {% endif %}
+                            {% if note.lab_session_date %}
+                                <p class="mb-1"><strong>Session Date:</strong> {{ note.lab_session_date.strftime('%B %d, %Y') }}</p>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        {% if note.allows_downloads %}
+                            <a href="{{ url_for('notes.download_note', id=note.id) }}" class="action-btn">
+                                <i class="fas fa-download me-2"></i>Download PDF
+                            </a>
+                        {% endif %}
+                        {% if current_user.is_authenticated %}
+                            <button class="action-btn" onclick="toggleBookmark({{ note.id }})">
+                                <i class="fas fa-bookmark me-2"></i>Bookmark
+                            </button>
+                        {% endif %}
+                        <button class="action-btn" onclick="shareNote()">
+                            <i class="fas fa-share me-2"></i>Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PDF Viewer -->
+            {% if note.file_path %}
+                <div class="note-card mb-4">
+                    <div class="card-body p-0">
+                        <div class="pdf-viewer">
+                            {% if note.file_format == 'pdf' %}
+                                <div class="text-center">
+                                    <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                                    <h5>PDF Viewer</h5>
+                                    <p class="text-muted">Click download to view the PDF file</p>
+                                    {% if note.pdf_thumbnail %}
+                                        <img src="{{ note.pdf_thumbnail }}" alt="PDF Preview" class="img-fluid rounded" style="max-height: 300px;">
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <div class="text-center">
+                                    <i class="fas fa-file fa-3x text-primary mb-3"></i>
+                                    <h5>{{ note.file_format|upper }} File</h5>
+                                    <p class="text-muted">Download to view this file</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Comments Section -->
+            {% if note.allows_comments %}
+                <div class="note-card mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="mb-4">💬 Comments ({{ comments|length }})</h5>
+                        
+                        <!-- Add Comment Form -->
+                        {% if current_user.is_authenticated %}
+                            <form method="POST" action="{{ url_for('notes.add_comment', id=note.id) }}" class="mb-4">
+                                {{ comment_form.hidden_tag() }}
+                                <div class="mb-3">
+                                    {{ comment_form.content.label(class="form-label") }}
+                                    {{ comment_form.content(class="form-control", rows="3", placeholder="Share your thoughts about this note...") }}
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-comment me-2"></i>Add Comment
+                                </button>
+                            </form>
+                            <hr>
+                        {% endif %}
+
+                        <!-- Comments List -->
+                        {% for comment in comments %}
+                            <div class="comment-card">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <img src="{{ comment.author.profile_image or url_for('static', filename='images/default-avatar.png') }}" 
+                                             alt="User Avatar" class="rounded-circle me-2" width="32" height="32">
+                                        <div>
+                                            <strong>{{ comment.author.full_name or comment.author.username }}</strong>
+                                            <small class="text-muted d-block">{{ comment.date_created.strftime('%B %d, %Y at %I:%M %p') }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="mb-0">{{ comment.content }}</p>
+                            </div>
+                        {% else %}
+                            <div class="text-center text-muted py-4">
+                                <i class="fas fa-comments fa-2x mb-3"></i>
+                                <p>No comments yet. Be the first to share your thoughts!</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Stats Card -->
+            <div class="stats-card">
+                <h6 class="mb-3">📊 Note Statistics</h6>
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="h4 mb-1">{{ note.view_count }}</div>
+                        <small>Views</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="h4 mb-1">{{ note.download_count }}</div>
+                        <small>Downloads</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="h4 mb-1">{{ note.bookmark_count }}</div>
+                        <small>Bookmarks</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Author Info -->
+            <div class="note-card mb-4">
+                <div class="card-body p-4">
+                    <h6 class="mb-3">👤 Author</h6>
+                    <div class="d-flex align-items-center">
+                        <img src="{{ note.author.profile_image or url_for('static', filename='images/default-avatar.png') }}" 
+                             alt="Author Avatar" class="rounded-circle me-3" width="50" height="50">
+                        <div>
+                            <strong>{{ note.author.full_name or note.author.username }}</strong>
+                            <p class="text-muted mb-0 small">
+                                Uploaded {{ note.date_uploaded.strftime('%B %d, %Y') }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rating -->
+            {% if current_user.is_authenticated and note.allows_comments %}
+                <div class="note-card mb-4">
+                    <div class="card-body p-4">
+                        <h6 class="mb-3">⭐ Rate this Note</h6>
+                        <form method="POST" action="{{ url_for('notes.rate_note', id=note.id) }}">
+                            {{ rating_form.hidden_tag() }}
+                            <div class="mb-3">
+                                {{ rating_form.rating.label(class="form-label") }}
+                                {{ rating_form.rating(class="form-select") }}
+                            </div>
+                            <div class="mb-3">
+                                {{ rating_form.comment.label(class="form-label") }}
+                                {{ rating_form.comment(class="form-control", rows="3", placeholder="Optional feedback...") }}
+                            </div>
+                            <button type="submit" class="btn btn-warning w-100">
+                                <i class="fas fa-star me-2"></i>Submit Rating
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Related Notes -->
+            {% if related_notes %}
+                <div class="note-card">
+                    <div class="card-body p-4">
+                        <h6 class="mb-3">📚 Related Notes</h6>
+                        {% for related_note in related_notes %}
+                            <a href="{{ url_for('notes.view_note', id=related_note.id) }}" class="related-note-card d-block">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">{{ related_note.title[:40] }}{% if related_note.title|length > 40 %}...{% endif %}</h6>
+                                        <small class="text-muted">{{ related_note.subject_code }}</small>
+                                        {% if related_note.unit_number %}
+                                            <small class="text-muted"> • Unit {{ related_note.unit_number }}</small>
+                                        {% endif %}
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="rating-stars small">
+                                            {% for i in range(1, 6) %}
+                                                {% if i <= related_note.rating %}
+                                                    <i class="fas fa-star"></i>
+                                                {% else %}
+                                                    <i class="far fa-star"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleBookmark(noteId) {
+        fetch(`/notes/bookmark/${noteId}`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('meta[name=csrf-token]').getAttribute('content')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update bookmark button state
+                const btn = event.target.closest('button');
+                if (data.bookmarked) {
+                    btn.innerHTML = '<i class="fas fa-bookmark me-2"></i>Bookmarked';
+                    btn.classList.add('bookmarked');
+                } else {
+                    btn.innerHTML = '<i class="far fa-bookmark me-2"></i>Bookmark';
+                    btn.classList.remove('bookmarked');
+                }
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+
+    function shareNote() {
+        if (navigator.share) {
+            navigator.share({
+                title: '{{ note.title }}',
+                text: 'Check out this note on CampusConnect',
+                url: window.location.href
+            });
+        } else {
+            // Fallback: copy to clipboard
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                alert('Link copied to clipboard!');
+            });
+        }
+    }
+
+    // Auto-resize textareas
+    document.querySelectorAll('textarea').forEach(textarea => {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+    });
+</script>
+{% endblock %}
